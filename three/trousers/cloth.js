@@ -3,10 +3,7 @@
 // 1ステップ：骨の動きを近くの布に移す → 重力で動かす → 帯を骨盤に合わせる → 伸び・曲げ・綱の拘束を数回解く（途中で体と布どうしの当たり）。
 import { section } from './pattern.js';
 
-const follow = .35;   // 体から離れた布でも、骨の動きをこれだけは移す
 const GAP = .5;       // 布の厚みの半分（体の表面からこれだけ離す）
-let FOLLOW = false;   // 骨の動きを布に移すか（Tシャツでは袖のずれ防止に使った。ズボンでは骨の境目で布が裂けるので切る）
-export const setFollow = b => { FOLLOW = b; };
 
 export function createCloth(THREE, P, M, G) {
   const V3 = THREE.Vector3, v = () => new V3(), mu = P.m.muscle;
@@ -277,32 +274,72 @@ export function createCloth(THREE, P, M, G) {
       if (L > R) { const f = R / L; pos[j] = q.x + dx * f; pos[j + 1] = q.y + dy * f; pos[j + 2] = q.z + dz * f; }
     }
   }
+  /* ---------- 着た形へ戻す力（皮膚のように骨に付けた「着た形」） ---------- */
+  // 立ち姿で落ち着いた形を、近い2本の骨に重みで結び付けて覚える（線形ブレンドスキニング）。
+  // 毎ステップ、今の骨の位置から出した「着た形」へ少しだけ引き戻す。しゃがむたびにずり上がった布や、
+  // 脚が布を突き抜けて絡んだ状態が積み重ならない。ひどく絡んだら、着た形に置き直して布どうしの当たりを少し切る。
+  const PULL = .02, rest = new Float32Array(N * 3), bw = new Float32Array(N * 2), bb = new Int32Array(N * 2).fill(-1), tgt = new Float32Array(N * 3);
+  let Mrest = [], bound = false, bad = 0, resets = 0, calm = 0, stepN = 0, lost = 0, LOST = .01, cool = 0;
+  function boneDist(x, y, z) { // 骨ごとの表面からの距離
+    const d = new Float64Array(bones.length).fill(Infinity);
+    const e = sliceAt(x, y, z);
+    if (e) { const dx = x - e.cx, dy = y - e.cy, dz = z - e.cz, lx = dx * e.ex + dy * e.ey + dz * e.ez, lz = dx * e.zx + dy * e.zy + dz * e.zz;
+      d[e.bi] = Math.min(d[e.bi], (Math.sqrt((lx / e.A) ** 2 + (lz / e.B) ** 2) - 1) * Math.min(e.A, e.B)); }
+    else { const top = slices[0].C.y; if (y > top) d[slices[0].bi] = y - top; }
+    for (const [a, b] of cones) { const c = coneDist(a, b, x, y, z), bi = c.t < .5 ? a.bi : b.bi; d[bi] = Math.min(d[bi], c.d); }
+    return d;
+  }
+  function settle() {
+    updateProxies();
+    rest.set(pos); Mrest = bones.map(b => b.matrixWorld.clone().invert());
+    for (let p = 0; p < N; p++) {
+      const d = boneDist(pos[3 * p], pos[3 * p + 1], pos[3 * p + 2]);
+      const o = [...d.keys()].filter(i => Number.isFinite(d[i])).sort((i, j) => d[i] - d[j]).slice(0, 2);
+      if (!o.length) { bb[2 * p] = 0; bw[2 * p] = 1; continue; }
+      // 2本目の骨は、1本目とほぼ同じ近さのときだけ効く（境目でなめらかに）
+      const w1 = o.length > 1 ? Math.exp(-Math.max(0, d[o[1]] - d[o[0]]) / 3) : 0, sw = 1 + w1;
+      bb[2 * p] = o[0]; bw[2 * p] = 1 / sw; bb[2 * p + 1] = o.length > 1 ? o[1] : -1; bw[2 * p + 1] = w1 / sw;
+    }
+    bound = true; bad = 0;
+  }
+  function skinTargets() {
+    const Ms = bones.map((b, i) => new THREE.Matrix4().multiplyMatrices(b.matrixWorld, Mrest[i]).elements);
+    for (let p = 0; p < N; p++) {
+      const j = 3 * p, x = rest[j], y = rest[j + 1], z = rest[j + 2]; let tx = 0, ty = 0, tz = 0;
+      for (let k = 0; k < 2; k++) { const bi = bb[2 * p + k]; if (bi < 0) continue; const e = Ms[bi], w = bw[2 * p + k];
+        tx += w * (e[0] * x + e[4] * y + e[8] * z + e[12]); ty += w * (e[1] * x + e[5] * y + e[9] * z + e[13]); tz += w * (e[2] * x + e[6] * y + e[10] * z + e[14]); }
+      tgt[j] = tx; tgt[j + 1] = ty; tgt[j + 2] = tz;
+    }
+  }
+  function redrape() { // 着た形に置き直す
+    for (let p = 0; p < N; p++) if (inv[p]) for (let c = 0; c < 3; c++) pos[3 * p + c] = prev[3 * p + c] = tgt[3 * p + c];
+    calm = 120; resets++; bad = 0;
+  }
+
   function step(dt, it = 7, g = 981) {
     updateProxies();
     while (pinT.length < pins.length) pinT.push(v());
     pins.forEach((pn, i) => pinPos(pn, pinT[i]));
-    boneDelta();
-    const damp = .985, gy = -g * dt * dt;
+    if (bound) skinTargets();
+    const damp = .985, gy = -g * dt * dt, pull = bound ? PULL : 0;
     for (let p = 0; p < N; p++) {
       if (!inv[p]) continue;
-      // 体の動きについていく：近い骨の動きを、表面に近いほど強く移す（速さは変えない）
-      const j = 3 * p, [bi, d] = nearest(pos[j], pos[j + 1], pos[j + 2]);
-      if (bi >= 0 && FOLLOW) {
-        const e = Dm[bi], w = Math.min(1, Math.max(follow, 1 - Math.max(0, d) / 8));
-        const x = pos[j], y = pos[j + 1], z = pos[j + 2];
-        const nx = e[0] * x + e[4] * y + e[8] * z + e[12], ny = e[1] * x + e[5] * y + e[9] * z + e[13], nz = e[2] * x + e[6] * y + e[10] * z + e[14];
-        const dx = (nx - x) * w, dy = (ny - y) * w, dz = (nz - z) * w;
-        pos[j] += dx; pos[j + 1] += dy; pos[j + 2] += dz; prev[j] += dx; prev[j + 1] += dy; prev[j + 2] += dz;
-      }
-      for (let c = 0; c < 3; c++) { const i = 3 * p + c, vel = (pos[i] - prev[i]) * damp; prev[i] = pos[i]; pos[i] += vel + (c === 1 ? gy : 0); }
+      for (let c = 0; c < 3; c++) { const i = 3 * p + c, vel = (pos[i] - prev[i]) * damp; prev[i] = pos[i]; pos[i] += vel + (c === 1 ? gy : 0) + (tgt[i] - pos[i]) * pull; }
     }
     pins.forEach((pn, i) => { const j = 3 * pn.p; prev[j] = pos[j]; prev[j + 1] = pos[j + 1]; prev[j + 2] = pos[j + 2]; pos[j] = pinT[i].x; pos[j + 1] = pinT[i].y; pos[j + 2] = pinT[i].z; });
+    const self = selfOn && calm <= 0;
     for (let k = 0; k < it; k++) {
       solve(ST, 1); solve(BD, .1); tether();
-      if (k === (it >> 1)) { collide(0); selfCollide(0); }
+      if (k === (it >> 1)) { collide(0); if (self) selfCollide(0); }
     }
-    selfCollide(.3);
+    if (self) selfCollide(.3); else selfHits = 0;
     collide(.3);
+    if (calm > 0) calm--;
+    // 絡みの見張り：着た形から 12cm 以上はぐれた点が 1% を超えた状態が 0.5 秒続いたら置き直す
+    // （きつい姿勢で布が伸びるのは正しいので、伸びではなく「はぐれ」で見る）
+    if (bound && ++stepN % 15 === 0) { lost = 0; for (let p = 0; p < N; p++) { const j = 3 * p; if ((pos[j] - tgt[j]) ** 2 + (pos[j + 1] - tgt[j + 1]) ** 2 + (pos[j + 2] - tgt[j + 2]) ** 2 > 144) lost++; }
+      bad = lost > N * LOST ? bad + 1 : 0; if (bad >= 4 && cool <= 0) { redrape(); cool = 600; } }
+    if (cool > 0) cool--; // 置き直しは5秒に1回まで（型紙が届かない無理な姿勢で置き直しを繰り返さない）
   }
   function measure() { // いちばん伸びている辺（%）
     let mx = 0; for (let i = 0; i < ST.length; i += 3) { const a = 3 * ST[i], b = 3 * ST[i + 1]; const L = Math.hypot(pos[b] - pos[a], pos[b + 1] - pos[a + 1], pos[b + 2] - pos[a + 2]); mx = Math.max(mx, L / ST[i + 2]); }
@@ -325,7 +362,7 @@ export function createCloth(THREE, P, M, G) {
 
   return {
     N, tris: tris.length, geo, pos, seamLines, openLines, pins, slices: () => slices, cones: () => cones,
-    bind, initShape, step, measure, worst, stretchStats, origin: p => { const out = []; for (const k of keys) M.pieces[k].verts.forEach((q, i) => { if (P_(k, i) === p) out.push(k + ':' + q.map(x => x.toFixed(1))); }); return out; }, updateProxies, crotchY, get selfHits() { return selfHits; },
+    bind, initShape, settle, step, measure, get resets() { return resets; }, get lost() { return lost; }, worst, stretchStats, origin: p => { const out = []; for (const k of keys) M.pieces[k].verts.forEach((q, i) => { if (P_(k, i) === p) out.push(k + ':' + q.map(x => x.toFixed(1))); }); return out; }, updateProxies, crotchY, get selfHits() { return selfHits; },
     set selfOn(b) { selfOn = b; },
   };
 }

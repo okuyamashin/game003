@@ -192,7 +192,7 @@ syncB();
 const TAU = Math.PI * 2, cyc = (t, T) => .5 - .5 * Math.cos(t * TAU / T);
 const ANIM = {
   walk: t => ({ stride: 55 * Math.sin(t * TAU / 1.6), squat: 1.5 }),
-  squat: t => ({ squat: 22 * cyc(t, 4), width: 30 }),
+  squat: t => ({ squat: 28 * cyc(t, 4), width: 30 }),
   lunge: t => ({ stride: 70 * cyc(t, 3.6), squat: 15 * cyc(t, 3.6) }),
   wide: t => ({ width: 19 + 66 * cyc(t, 4.4), squat: 6 * cyc(t, 4.4) }),
   rest: () => ({}),
@@ -316,7 +316,7 @@ function prerollTick() {
   const { cloth } = three, pr = three.preroll;
   for (let k = 0; k < 20 && pr.i < PRE; k++, pr.i++) { cloth.selfOn = pr.i >= SELF_AT; for (let s = 0; s < SUB; s++) cloth.step(1 / 60 / SUB); }
   $('read').innerHTML = `<span>布を縫って垂らしています… ${Math.round(pr.i / PRE * 100)}%</span>`;
-  if (pr.i >= PRE) three.preroll = null;
+  if (pr.i >= PRE) { three.preroll = null; cloth.settle(); } // 落ち着いた形を「着た形」として骨に結び付ける
 }
 function drawCloth() {
   const { cloth } = three, p = cloth.pos, a = three.lineGeo.attributes.position.array; let o = 0;
@@ -340,7 +340,7 @@ function drawProxy() {
 function clothRead(ms) {
   const c = three.cloth; if (three.preroll) return;
   const st = c.stretchStats();
-  $('read').innerHTML = `<span>粒子 ${c.N}・三角形 ${c.tris}</span><span>布の伸び 中央 ${f1(st.p50)}%・上位1% ${f1(st.p99)}%・最大 ${f1(st.max)}%</span><span>股の縫い目の高さ ${f1(c.crotchY())}cm</span><span>布どうしの接触 ${c.selfHits}</span><span>計算 ${f1(ms)} ms／コマ</span>`;
+  $('read').innerHTML = `<span>粒子 ${c.N}・三角形 ${c.tris}</span><span>布の伸び 中央 ${f1(st.p50)}%・上位1% ${f1(st.p99)}%・最大 ${f1(st.max)}%</span><span>股の縫い目の高さ ${f1(c.crotchY())}cm</span><span>布どうしの接触 ${c.selfHits}</span>${c.resets ? `<span>絡んで置き直した回数 ${c.resets}</span>` : ''}<span>計算 ${f1(ms)} ms／コマ</span>`;
 }
 let resewT = 0;
 const resewSoon = () => { if (three && three.cloth) { clearTimeout(resewT); resewT = setTimeout(() => { if (mode === 'cloth') sew(); else three.cloth = null; }, 350); } };
