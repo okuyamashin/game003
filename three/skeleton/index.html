@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>上半身の幽霊 3D骨格</title>
+<meta name="claude:search" content="上半身の骨だけを Three.js で組んだ立体モデル。胸郭、S字の背骨、鎖骨、肋骨の面を滑る肩甲骨、腕の骨を、ドラッグで回して見ながらスライダーで動かせる。服を掛ける吊り点と稜線、胸のプレートの切り替えも表示する。人体の骨格リグ、肩甲上腕リズムのデモ。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 製図の注記。短く言い切る。2D設計図の続きとして同じ色と書体。
+   IDEA: 方眼紙の上に組んだ骨格模型。朱の鉛筆で服の掛かる線を引いたもの。
+   PICTURE: 画面の大半を占める3Dの骨格。右に操作盤。
+   COLOUR: 白い方眼と墨。鎖骨は青、肩甲骨は緑、稜線は朱、胸プレートは紫。
+   TYPE: Zen Kaku Gothic New。
+   LAYOUT: ノートPCは左に模型・右に操作盤。720px以下は模型が上、操作盤が下。 */
+:root{color-scheme:light dark;
+--bg:light-dark(#fbfbf9,#111518);--ink:light-dark(#1b2126,#e6e9eb);--mute:light-dark(#5b646b,#9aa4ab);
+--line:light-dark(#e3e0d8,#2a323a);--panel:light-dark(#ffffff,#161b1f);--grid:light-dark(#d9d5cb,#2a333a);
+--clav:light-dark(#2459c4,#7da6ff);--scap:light-dark(#0f7d70,#4fcdb8);--red:light-dark(#d4372c,#ff6e60);--cloth:light-dark(#7a3fc0,#c3a2ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",sans-serif;overflow-x:clip}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 340px;grid-template-rows:auto minmax(0,1fr);height:100%}
+header{grid-column:1/-1;padding:12px max(2vw,16px) 10px;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 18px}
+h1{font-size:clamp(22px,2.4vw,30px);line-height:1.1;font-weight:900;margin:0;letter-spacing:-.01em}
+header p{margin:0;color:var(--mute);font-size:14px;max-width:60em}
+.stage{position:relative;min-height:340px;background:var(--bg)}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.lab{font-size:13px;line-height:1.2;padding:2px 6px;border-radius:4px;background:color-mix(in srgb,var(--panel) 82%,transparent);color:var(--ink);white-space:nowrap;pointer-events:none}
+.lab.r{color:var(--red);font-weight:700}.lab.c{color:var(--clav);font-weight:700}.lab.s{color:var(--scap);font-weight:700}
+.views{position:absolute;left:12px;top:12px;display:flex;flex-wrap:wrap;gap:6px;z-index:2}
+.read{position:absolute;left:12px;bottom:12px;right:12px;display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;z-index:2;pointer-events:none}
+.read span{background:color-mix(in srgb,var(--panel) 85%,transparent);padding:3px 8px;border-radius:6px;white-space:nowrap}
+.read b{font-variant-numeric:tabular-nums}
+aside{border-left:1px solid var(--line);background:var(--panel);overflow-y:auto;padding:14px 16px 24px}
+h2{font-size:15px;font-weight:900;margin:16px 0 6px;padding-top:12px;border-top:2px solid var(--ink)}
+h2:first-child{margin-top:0}
+.btns{display:flex;flex-wrap:wrap;gap:6px}
+button{font:inherit;font-size:14px;min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--ink)}button:focus-visible,input:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+button[aria-pressed=true]{border-color:var(--red);box-shadow:inset 0 0 0 1px var(--red);color:var(--red);font-weight:700}
+.views button{background:color-mix(in srgb,var(--panel) 88%,transparent);min-height:36px;font-size:13px}
+.ctl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;align-items:center;margin-top:4px}
+.ctl label{font-size:14px;font-weight:700}
+.ctl output{font-variant-numeric:tabular-nums;white-space:nowrap;font-size:14px}
+.ctl input{grid-column:1/-1;width:100%;height:34px;accent-color:var(--red);margin:0}
+.chk{display:flex;align-items:center;gap:8px;min-height:36px;font-size:14px;cursor:pointer}
+.chk input{width:18px;height:18px;accent-color:var(--red)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg label{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 10px;border:1px solid var(--line);border-radius:8px;font-size:14px;cursor:pointer}
+.seg label:has(input:checked){border-color:var(--cloth);box-shadow:inset 0 0 0 1px var(--cloth)}
+.seg input{accent-color:var(--cloth)}
+.note{color:var(--mute);font-size:13px;margin:8px 0 0}
+.key{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;margin-top:6px}
+.key i{display:inline-block;width:18px;height:4px;border-radius:2px;vertical-align:middle;margin-right:5px}
+#err{color:var(--red)}
+.load{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);font-size:14px}
+@media(max-width:760px){
+.app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 58svh auto;height:auto}
+aside{border-left:0;border-top:1px solid var(--line);overflow:visible}
+.read{font-size:12px}.read span{white-space:normal}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+<h1>上半身の幽霊：3D骨格</h1>
+<p>胸郭・S字の背骨・鎖骨・肩甲骨・腕だけで組んだハンガー。肩甲骨は鎖骨の先に吊られ、肋骨の面を滑ります。ドラッグで回転、ホイールかピンチで拡大。</p>
+</header>
+<div class="stage" id="stage">
+<div class="load" id="load">3Dを読み込み中…</div>
+<div class="views" role="group" aria-label="視点">
+<button data-v="backq" aria-pressed="true">斜め後ろ</button><button data-v="back">背面</button><button data-v="front">正面</button><button data-v="side">側面</button><button data-v="top">上</button>
+</div>
+<div class="read" aria-live="off">
+<span>右腕の挙上（胸郭に対して） <b id="rE"></b>＝肩甲上腕 <b id="rG"></b>＋肩甲骨の回旋 <b id="rP"></b></span>
+<span>内側縁と背骨 <b id="rM"></b></span>
+<span>肋骨の面からのずれ <b id="rX"></b></span>
+</div>
+</div>
+<aside>
+<h2>動かしてみる</h2>
+<div class="btns" id="anims">
+<button data-a="abd">腕を横に上げ下げ</button><button data-a="flexion">前へならえ</button><button data-a="shrug">肩をすくめる</button><button data-a="prot">肩を前後に</button><button data-a="spine">前屈と後屈</button><button data-a="twist">ひねりと横倒し</button><button data-a="box">ボクシングの構え</button><button data-a="">止める</button>
+</div>
+
+<h2>腕</h2>
+<div class="ctl"><label for="rElev">右腕を上げる</label><output id="rElevO"></output><input type="range" id="rElev" min="0" max="180" value="100"></div>
+<div class="ctl"><label for="rPlane">右腕の向き（横 0° ⇄ 前 90°）</label><output id="rPlaneO"></output><input type="range" id="rPlane" min="-30" max="90" value="0"></div>
+<div class="ctl"><label for="lElev">左腕を上げる</label><output id="lElevO"></output><input type="range" id="lElev" min="0" max="180" value="0"></div>
+<div class="ctl"><label for="lPlane">左腕の向き（横 0° ⇄ 前 90°）</label><output id="lPlaneO"></output><input type="range" id="lPlane" min="-30" max="90" value="0"></div>
+<label class="chk"><input type="checkbox" id="sym">左腕も右腕と同じにする</label>
+<div class="ctl"><label for="elbow">肘を曲げる</label><output id="elbowO"></output><input type="range" id="elbow" min="0" max="140" value="10"></div>
+
+<h2>肩甲帯</h2>
+<div class="ctl"><label for="shrug">下げる ⇄ すくめる</label><output id="shrugO"></output><input type="range" id="shrug" min="-8" max="22" value="0"></div>
+<div class="ctl"><label for="prot">胸を張る ⇄ 肩を前へ</label><output id="protO"></output><input type="range" id="prot" min="-12" max="20" value="0"></div>
+
+<h2>背骨</h2>
+<div class="ctl"><label for="flex">後屈 ⇄ 前屈</label><output id="flexO"></output><input type="range" id="flex" min="-100" max="100" value="0"></div>
+<div class="ctl"><label for="bend">左へ倒す ⇄ 右へ倒す</label><output id="bendO"></output><input type="range" id="bend" min="-100" max="100" value="0"></div>
+<div class="ctl"><label for="twist">右へひねる ⇄ 左へひねる</label><output id="twistO"></output><input type="range" id="twist" min="-100" max="100" value="0"></div>
+<p class="note">曲げは腰椎・胸椎・頸椎に配分（前屈 50/35/50°、後屈 25/20/60°、横倒し 25/30/35°、ひねり 5/35/70°）。骨盤は固定。</p>
+
+<h2>服の準備</h2>
+<div class="seg" role="radiogroup" aria-label="胸のプレート">
+<label><input type="radio" name="plate" value="none" checked>胸プレートなし</label>
+<label><input type="radio" name="plate" value="female">女性（ひとつの膨らみ）</label>
+<label><input type="radio" name="plate" value="male">男性（防弾チョッキ）</label>
+</div>
+<label class="chk"><input type="checkbox" id="showRidge" checked>服の吊り点と稜線（朱）</label>
+<label class="chk"><input type="checkbox" id="showGlide">肩甲骨が滑る面（緑の網）</label>
+<label class="chk"><input type="checkbox" id="showCtx" checked>頭と骨盤（目安）</label>
+<label class="chk"><input type="checkbox" id="showLab" checked>名前を表示</label>
+<div class="key"><span><i style="background:var(--clav)"></i>鎖骨</span><span><i style="background:var(--scap)"></i>肩甲骨</span><span><i style="background:var(--red)"></i>服の掛かる稜線</span><span><i style="background:var(--cloth)"></i>胸プレート</span></div>
+<p class="note">朱の実線は後頸点→頸側点→肩先点と頸側点→前頸点。朱の薄い線は肩甲棘（背中側の二本目の支え）。寸法は身長170〜175cmの成人男性の目安。</p>
+<p class="note" id="err" hidden></p>
+<button id="reset" style="margin-top:12px">最初の姿勢に戻す</button>
+</aside>
+</div>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
+import { buildGhost } from './skel.js';
+{
+const $ = id => document.getElementById(id);
+const stage = $('stage');
+try {
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+stage.prepend(renderer.domElement);
+const labR = new CSS2DRenderer(); labR.domElement.style.cssText = 'position:absolute;inset:0;pointer-events:none';
+stage.appendChild(labR.domElement);
+const scene = new THREE.Scene();
+const cam = new THREE.PerspectiveCamera(34, 1, 1, 2000);
+const ctl = new OrbitControls(cam, renderer.domElement);
+ctl.enableDamping = true; ctl.target.set(0, 128, 0);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x8c8577, 1.6));
+const sun = new THREE.DirectionalLight(0xffffff, 1.7); sun.position.set(60, 220, 120); scene.add(sun);
+const back = new THREE.DirectionalLight(0xffffff, .9); back.position.set(-80, 160, -160); scene.add(back);
+const G = buildGhost(); scene.add(G.root);
+let grid;
+function theme() {
+  const cs = getComputedStyle(document.body);
+  scene.background = new THREE.Color(cs.backgroundColor);
+  if (grid) scene.remove(grid);
+  const gc = getComputedStyle($('load')).color;
+  grid = new THREE.GridHelper(150, 30, new THREE.Color(gc), new THREE.Color(gc)); grid.position.y = 84;
+  grid.material.transparent = true; grid.material.opacity = .35; scene.add(grid);
+}
+theme();
+new MutationObserver(theme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', theme);
+$('load').style.opacity = 0;
+
+// 名前ラベル
+const labels = [];
+const tag = (text, cls, obj, pos) => { const d = document.createElement('div'); d.className = 'lab ' + (cls || ''); d.textContent = text; const o = new CSS2DObject(d); o.position.copy(pos); obj.add(o); labels.push(o); return o; };
+const v3 = (x, y, z) => new THREE.Vector3(x, y, z);
+tag('肩甲骨', 's', G.side[-1].S, v3(-8.5, -12, -3));
+tag('肩甲棘', 's', G.side[1].S, v3(-6, -2, -4.5));
+tag('鎖骨', 'c', G.sternum, v3(9, 9, 10));
+tag('胸骨', '', G.sternum, v3(0, -6, 18));
+tag('上腕骨', '', G.side[1].hum, v3(3, -16, 0));
+tag('胸椎（後弯）', '', G.V.T9, v3(0, 0, -9));
+tag('腰椎（前弯）', '', G.V.L3, v3(0, 0, -7));
+tag('頸椎', '', G.V.C4, v3(0, 0, -6));
+const ridgeTags = [tag('後頸点', 'r', G.pins.BNP, v3(0, 2.4, -1)), tag('頸側点', 'r', G.pins.SNPl, v3(2, 2.4, 0)), tag('前頸点', 'r', G.pins.FNP, v3(0, -2.6, 1)), tag('肩先点', 'r', G.pins.SPl, v3(3, 2.4, 0))];
+
+// 視点
+const VIEWS = { backq: [-105, 165, -140], back: [0, 140, -190], front: [0, 140, 190], side: [190, 138, 0], top: [0, 330, 25] };
+function view(k, snap) {
+  const p = VIEWS[k]; ctl.target.set(0, 130, 0);
+  if (snap) cam.position.set(...p); else { flyFrom = cam.position.clone(); flyTo = v3(...p); flyT = 0; }
+  document.querySelectorAll('.views button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === k));
+}
+let flyFrom, flyTo, flyT = 1;
+document.querySelectorAll('.views button').forEach(b => b.onclick = () => view(b.dataset.v));
+view('backq', true);
+
+// 操作
+const IDS = ['rElev', 'rPlane', 'lElev', 'lPlane', 'elbow', 'shrug', 'prot', 'flex', 'bend', 'twist'];
+const DEF = {}; IDS.forEach(i => DEF[i] = +$(i).value);
+const UNIT = { flex: '%', bend: '%', twist: '%' };
+const params = () => {
+  const g = i => +$(i).value, sym = $('sym').checked;
+  return { flex: g('flex') / 100, bend: g('bend') / 100, twist: g('twist') / 100, shrug: g('shrug'), prot: g('prot'), elbow: g('elbow'),
+    R: { elev: g('rElev'), plane: g('rPlane') }, L: sym ? { elev: g('rElev'), plane: g('rPlane') } : { elev: g('lElev'), plane: g('lPlane') } };
+};
+const outs = () => IDS.forEach(i => $(i + 'O').textContent = $(i).value + (UNIT[i] || '°'));
+const set = (o) => { for (const k in o) $(k).value = Math.round(o[k]); };
+let dirty = true, anim = '', t0 = 0;
+IDS.forEach(i => $(i).addEventListener('input', () => { stop(); dirty = true; }));
+$('sym').onchange = () => dirty = true;
+document.querySelectorAll('input[name=plate]').forEach(r => r.onchange = () => G.setPlate(r.value));
+$('showRidge').onchange = e => { G.ridgeMeshes().forEach(m => m.visible = e.target.checked); ridgeTags.forEach(t => t.visible = e.target.checked && $('showLab').checked); };
+$('showGlide').onchange = e => G.glide.visible = e.target.checked;
+$('showCtx').onchange = e => { G.M.ctx.visible = e.target.checked; G.M.head.visible = e.target.checked; };
+$('showLab').onchange = e => labels.forEach(l => l.visible = e.target.checked && (!ridgeTags.includes(l) || $('showRidge').checked));
+$('reset').onclick = () => { stop(); set(DEF); $('sym').checked = false; dirty = true; };
+
+// アニメ
+const S = Math.sin, C = Math.cos, TAU = Math.PI * 2;
+const ANIM = {
+  abd: t => ({ rElev: 90 - 90 * C(t * TAU / 5), lElev: 90 - 90 * C(t * TAU / 5), rPlane: 0, lPlane: 0, elbow: 5, shrug: 0, prot: 0, flex: 0 }),
+  flexion: t => ({ rElev: 85 - 85 * C(t * TAU / 5), lElev: 85 - 85 * C(t * TAU / 5 + 1.2), rPlane: 90, lPlane: 90, elbow: 5, prot: 0, shrug: 0 }),
+  shrug: t => ({ shrug: 7 + 15 * S(t * TAU / 3), rElev: 0, lElev: 0, elbow: 10, prot: 0 }),
+  prot: t => ({ prot: 4 + 16 * S(t * TAU / 4), rElev: 70, lElev: 70, rPlane: 90, lPlane: 90, elbow: 15, shrug: 0 }),
+  spine: t => ({ flex: 100 * S(t * TAU / 6), bend: 0, twist: 0, rElev: 10, lElev: 10, rPlane: 0, lPlane: 0 }),
+  twist: t => ({ twist: 100 * S(t * TAU / 5), bend: 70 * S(t * TAU / 5 + 1.6), flex: 0, rElev: 30, lElev: 30, rPlane: 20, lPlane: 20, elbow: 70 }),
+  box: t => { const p = Math.max(0, S(t * TAU / 1.6)) ** 3, d = Math.max(0, S(t * TAU / 3.2 + 2)) ** 2;
+    return { rElev: 55 + 30 * p, rPlane: 80, lElev: 60, lPlane: 75, elbow: 120 - 110 * p, prot: 6 + 10 * p, shrug: 8, flex: 25 + 30 * d, twist: -30 * p + 10, bend: 0 }; },
+};
+function stop() { anim = ''; document.querySelectorAll('#anims button').forEach(b => b.setAttribute('aria-pressed', 'false')); }
+document.querySelectorAll('#anims button').forEach(b => b.onclick = () => {
+  stop(); if (!b.dataset.a) return;
+  if (b.dataset.a === 'box' || b.dataset.a === 'twist') $('sym').checked = false; else $('sym').checked = true;
+  if (b.dataset.a !== 'abd' && b.dataset.a !== 'flexion' && b.dataset.a !== 'prot') set({ rElev: 0, lElev: 0 });
+  set({ flex: 0, bend: 0, twist: 0 });
+  anim = b.dataset.a; t0 = performance.now(); b.setAttribute('aria-pressed', 'true');
+});
+
+function resize() {
+  const w = stage.clientWidth, h = stage.clientHeight;
+  renderer.setSize(w, h, false); labR.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix();
+}
+new ResizeObserver(resize).observe(stage); resize();
+
+const f1 = v => v.toFixed(0) + '°', cm = v => v.toFixed(1) + 'cm';
+function frame(now) {
+  if (anim) { set(ANIM[anim]((now - t0) / 1000)); dirty = true; }
+  if (flyT < 1) { flyT = Math.min(1, flyT + .06); const e = flyT * flyT * (3 - 2 * flyT); cam.position.lerpVectors(flyFrom, flyTo, e); }
+  if (dirty) {
+    const P = params(); if ($('sym').checked) set({ lElev: P.R.elev, lPlane: P.R.plane });
+    const info = G.pose(P); outs();
+    const r = info[-1]; $('rE').textContent = f1(r.E); $('rG').textContent = f1(r.gh); $('rP').textContent = f1(r.phi);
+    $('rM').textContent = cm(r.md); $('rX').textContent = (Math.max(info[1].err, r.err) * 10).toFixed(0) + 'mm';
+    dirty = false;
+  }
+  ctl.update(); renderer.render(scene, cam); labR.render(scene, cam);
+  requestAnimationFrame(frame);
+}
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches) $('anims').querySelector('[data-a=abd]').click();
+requestAnimationFrame(frame);
+} catch (e) { $('load').textContent = '3Dを表示できませんでした：' + e.message; $('load').style.opacity = 1; }
+}
+</script>
+</body>
+</html>

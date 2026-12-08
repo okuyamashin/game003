@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>上半身骨格の設計図</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 製図の注記。短く言い切る、落ち着いた解剖の説明。
+   IDEA: 方眼紙に描いた骨格の製図に、朱の鉛筆で「服が掛かる線」を引いたもの。
+   PICTURE: 正面・背面・側面・上面の骨格図。朱の稜線が主役。腕・背骨・肩をスライダーで動かせる。
+   COLOUR and TYPE: 白い方眼と墨線。鎖骨は青、肩甲骨は緑、稜線は朱。Zen Kaku Gothic New。
+   LAYOUT: 図が先、要点は図の下。図1→図2→表→まとめ。720px以下は1列。 */
+:root{color-scheme:light dark;
+--bg:light-dark(#fbfbf9,#111518);--ink:light-dark(#1b2126,#e6e9eb);--mute:light-dark(#5b646b,#9aa4ab);
+--bone:light-dark(#efeae0,#252b30);--bone2:light-dark(#e0d9ca,#343c43);--rib:light-dark(#9a9284,#7f888f);
+--clav:light-dark(#2459c4,#7da6ff);--scap:light-dark(#0f7d70,#4fcdb8);--scapf:light-dark(#d3ede7,#173a35);
+--red:light-dark(#d4372c,#ff6e60);--line:light-dark(#e3e0d8,#222a30);--cloth:light-dark(#7a3fc0,#c3a2ff);--clothf:light-dark(rgba(122,63,192,.12),rgba(195,162,255,.14));--panel:light-dark(#ffffff,#161b1f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(30px,4.4vw,48px);line-height:1.1;font-weight:900;margin:0 0 14px;text-wrap:balance}
+h2{font-size:clamp(22px,2.6vw,30px);line-height:1.2;font-weight:900;margin:0 0 18px;text-wrap:balance}
+.lede{font-size:17px;max-width:46em;margin:0 0 14px}
+.note{color:var(--mute);font-size:14px;margin:8px 0 0}
+.red{color:var(--red)}
+.toc{display:flex;gap:8px;flex-wrap:nowrap;padding:4px 0}
+.toc a{flex:none;color:var(--ink);text-decoration:none;border:1px solid var(--line);border-radius:99px;padding:8px 14px;font-size:14px;background:var(--panel)}
+.toc a:focus-visible,.toc a:hover{border-color:var(--red)}
+@media(min-width:900px){.toc{position:sticky;top:0;z-index:2;background:var(--bg)}}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(16px,3vw,36px);align-items:start}
+@media(max-width:720px){.two{grid-template-columns:minmax(0,1fr)}}
+figure{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px}
+figcaption{font-size:14px;color:var(--mute);margin-top:8px;line-height:1.6}
+figcaption b{color:var(--ink)}
+.dg{width:100%;height:auto;display:block}
+.ctl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;margin-top:8px}
+.ctl label{font-weight:700;font-size:15px}
+.ctl input{grid-column:1/-1;width:100%;height:44px;accent-color:var(--red)}
+.ctl output{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:700}
+.rd-out{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;margin:4px 0 0;padding:0;list-style:none}
+.rd-out li{white-space:nowrap}.rd-out b{font-variant-numeric:tabular-nums}
+.pts{margin:22px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px 28px}
+.pts li{border-top:2px solid var(--ink);padding-top:8px;font-size:15px}
+.pts li b{display:block;margin-bottom:2px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:10px 10px;border-bottom:1px solid var(--line)}
+th{font-size:13px;color:var(--mute);font-weight:700;border-bottom:2px solid var(--ink)}
+td:first-child{font-weight:700}
+td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;margin:12px 0 0}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{display:inline-block;width:22px;height:4px;border-radius:2px}
+.tree{font-size:15px;margin:18px 0 0;padding:14px 16px;background:var(--panel);border:1px solid var(--line);border-radius:10px}
+.tree p{margin:4px 0}
+.tree .k{color:var(--mute);font-size:13px}
+/* svg parts */
+.dg text{font-family:inherit}
+.lb{font-size:1.4px;fill:var(--ink)}.lb.s{font-size:1.15px;fill:var(--mute)}
+.ld{stroke:var(--mute);stroke-width:.06}.dt{fill:var(--ink)}
+.gr{fill:none;stroke:var(--line);stroke-width:.06}.mk{fill:var(--ink)}
+.cg{fill:var(--bone)}.ol{fill:none;stroke:var(--ink);stroke-width:.14;stroke-linejoin:round}
+.bn{fill:var(--bone2);stroke:var(--ink);stroke-width:.12;stroke-linejoin:round}
+.rb{fill:none;stroke:var(--rib);stroke-width:.55;stroke-linecap:round}
+.cl{fill:none;stroke:var(--clav);stroke-width:.9;stroke-linecap:round}
+.jt{fill:var(--clav)}
+.sc{fill:var(--scapf);stroke:var(--scap);stroke-width:.16;stroke-linejoin:round}
+.scl{fill:none;stroke:var(--scap);stroke-width:.55;stroke-linecap:round;stroke-linejoin:round}
+.gh{opacity:.4;stroke-dasharray:.5 .4}
+.rdl{fill:none;stroke:var(--red);stroke-width:.5;stroke-linecap:round;stroke-linejoin:round}
+.rdd{fill:none;stroke:var(--red);stroke-width:.35;stroke-dasharray:.7 .5;stroke-linecap:round}
+.rp{fill:var(--panel);stroke:var(--red);stroke-width:.25}
+.hm{fill:var(--bone);stroke:var(--ink);stroke-width:.12}
+.dsh{fill:none;stroke:var(--mute);stroke-width:.1;stroke-dasharray:.6 .5}
+.ar{fill:none;stroke:var(--ink);stroke-width:.12}
+.spn{fill:none;stroke:var(--ink);stroke-width:.7;stroke-linecap:round}
+.spi{fill:none;stroke:var(--bone2);stroke-width:.45;stroke-linecap:round}
+.cgt{fill:var(--bone);opacity:.85}
+.lbP{font-size:2.3px;fill:var(--ink)}.lbP.s{fill:var(--mute)}.lbP.b{font-size:2.8px;font-weight:700}
+.msh{fill:url(#tri);opacity:.5}.msl{fill:none;stroke:var(--rib);stroke-width:.06}
+.sm{fill:none;stroke:var(--ink);stroke-width:.32;stroke-linejoin:round}.ct{fill:none;stroke:var(--ink);stroke-width:.14}
+.tg{fill:var(--panel);stroke:var(--ink);stroke-width:.18}
+.px{fill:var(--bone);stroke:var(--mute);stroke-width:.14}.pxl{fill:none;stroke:var(--mute);stroke-width:1.1;stroke-linecap:round}
+.clo{fill:none;stroke:var(--cloth);stroke-width:.4;stroke-linejoin:round;stroke-linecap:round}
+.tn{fill:none;stroke:var(--red);stroke-width:.65;stroke-linecap:round}
+.sd{fill:var(--cloth)}.clf{fill:var(--clothf);stroke:var(--cloth);stroke-width:.25;stroke-linejoin:round}
+.fd{fill:none;stroke:var(--cloth);stroke-width:.16}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.seg label{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:8px;font-size:14px;cursor:pointer}
+.seg label:has(input:checked){border-color:var(--cloth);box-shadow:inset 0 0 0 1px var(--cloth)}
+.seg input{accent-color:var(--cloth)}
+pre,.scroll{overflow-x:auto}.scroll a{flex:none}code{overflow-wrap:anywhere}html{scroll-padding-top:72px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font-weight:400}.stack td:empty{display:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
+
+<header class="band"><div class="wrap">
+<h1>上半身の幽霊：骨格ハンガーの設計図</h1>
+<p class="lede">服を着せる前に、服を掛ける骨組みを決めます。胸郭（肋骨のかご）、鎖骨、肩甲骨の三つで「ハンガー」を作り、腕はその先に吊るします。<b class="red">朱色の線</b>が服の掛かる稜線です。</p>
+<nav class="toc scroll" aria-label="目次"><a href="#views">1 正面・背面</a><a href="#side">2 側面・上面</a><a href="#dof">3 関節と自由度</a><a href="#hanger">4 ハンガー点</a><a href="#garment">5 服</a></nav>
+<div class="legend"><span><i class="sw" style="background:var(--clav)"></i>鎖骨</span><span><i class="sw" style="background:var(--scap)"></i>肩甲骨</span><span><i class="sw" style="background:var(--rib)"></i>肋骨・胸骨</span><span><i class="sw" style="background:var(--red)"></i>服の掛かる稜線</span><span><i class="sw" style="background:var(--cloth)"></i>布</span></div>
+<p class="note">寸法は身長170〜175cmの成人男性の代表値、角度は教科書的な目安で、個人差は大きいです。方眼は5cm。</p>
+</div></header>
+
+<section class="band" id="views" style="padding-top:0"><div class="wrap">
+<h2>1. 正面と背面：肩は鎖骨と肩甲骨が出会う所にある</h2>
+<div class="two">
+<figure><svg id="fv" class="dg" role="img" aria-label="正面図。肋骨のかごの上に鎖骨が水平に張り出し、その先の肩峰で奥の肩甲骨とつながる。朱の線が首の付け根から肩先までの服の掛かる稜線。"></svg>
+<figcaption><b>正面。</b>体の右は図の左。肩甲骨（点線）は肋骨の奥にあり、外側の端だけが鎖骨の下から前に顔を出します。</figcaption></figure>
+<figure><svg id="bv" class="dg" role="img" aria-label="背面図。肋骨の背中側に三角形の肩甲骨が乗り、右腕を上げると肩甲骨が回って肩先が上がる。"></svg>
+<div class="ctl"><label for="abd">右腕を横に上げる（外転）</label><output id="abdO" for="abd"></output><input type="range" id="abd" min="0" max="180" step="1" value="90"></div>
+<ul class="rd-out"><li>肩甲上腕関節 <b id="ghO"></b></li><li>肩甲骨の上方回旋 <b id="srO"></b></li></ul>
+<figcaption><b>背面。</b>体の右は図の右。左は下ろしたまま。外側に回った肩甲骨は肋骨の側面へ回り込むので、背面からは縮んで見えます。</figcaption></figure>
+</div>
+<ul class="pts">
+<li><b>胴体と腕をつなぐ骨の関節は、胸鎖関節ひとつだけ。</b>鎖骨は胸骨から肩へ張り出す「つっかえ棒」で、肩甲骨はその先の肩鎖関節に吊られています。木人形のように胴の箱に肩の球が直付けされているのではありません。</li>
+<li><b>肩甲骨は肋骨と骨でつながっていない。</b>筋肉の層を挟んで肋骨の曲面に押し付けられ、その上を滑ります。位置は「鎖骨の先」と「肋骨の面」の二つで決まります。</li>
+<li><b>朱の実線が服の掛かる稜線。</b>後頸点→頸側点→肩先点、頸側点→前頸点。骨が皮膚のすぐ下にあり筋肉が薄い所なので、あとで筋肉の厚みを足しても位置がほとんど変わりません。朱の破線の肩甲棘は背中側の二本目の支えです。</li>
+<li><b>腕を上げると肩先が持ち上がる。</b>最初の約30°は肩甲骨がほぼ動かず、その後は肩甲上腕関節と肩甲骨が分担し、全体で約2:1になります。肩先点が上がるので、服の肩線も一緒に持ち上がります。</li>
+</ul>
+</div></section>
+
+<section class="band" id="side" style="padding-top:0"><div class="wrap">
+<h2>2. 側面と上面：背骨のS字と、肋骨の上を滑る肩甲骨</h2>
+<div class="two">
+<figure><svg id="sv" class="dg" role="img" aria-label="側面図。頸椎は前弯、胸椎は後弯、腰椎は前弯のS字。胸郭と肩甲骨は胸椎に付いて一緒に傾く。"></svg>
+<div class="ctl"><label for="flex">背骨を曲げる（後屈 ⇄ 前屈）</label><output id="flexO" for="flex"></output><input type="range" id="flex" min="-100" max="100" step="1" value="0"></div>
+<ul class="rd-out"><li>腰椎 <b id="lO"></b></li><li>胸椎 <b id="tO"></b></li><li>頸椎 <b id="cO"></b></li></ul>
+<figcaption><b>側面（右が前）。</b>曲げを腰椎・胸椎・頸椎に配分しています。見やすさのため胸郭を固定して描き、骨盤と頭の側が動きます。胸郭・肩甲骨・鎖骨は第6〜7胸椎に付けて一体で扱っています（簡略化）。</figcaption></figure>
+<figure><svg id="tv" class="dg" role="img" aria-label="上から見た肩の高さの断面。鎖骨は胸鎖関節を中心に回り、肩甲骨は肋骨の曲面に沿って前後に回り込む。"></svg>
+<div class="ctl"><label for="pro">肩を前へ出す ⇄ 胸を張る</label><output id="proO" for="pro"></output><input type="range" id="pro" min="-12" max="20" step="1" value="12"></div>
+<ul class="rd-out"><li>内側縁と背骨の距離 <b id="mdO"></b></li><li>肩甲骨面の向き <b id="anO"></b></li><li>肩先の前後移動 <b id="fwO"></b></li></ul>
+<figcaption><b>上から見た肩の高さの断面（上が前、右が体の右）。</b>鎖骨は胸鎖関節を中心に回るだけ。肩甲骨の内側縁は「鎖骨の先から一定の距離」かつ「滑る面の上」の点として決まります。点線は元の位置。</figcaption></figure>
+</div>
+<ul class="pts">
+<li><b>S字の三区間。</b>頸椎は前弯、胸椎は後弯、腰椎は前弯。胸椎は肋骨が付くので前後に曲がりにくく、腰椎はねじりがほとんどできません。曲げは一か所で折らず、区間ごとに配分します。</li>
+<li><b>肩の前後は直線ではなく弧。</b>肩を前に出すと肩甲骨は肋骨に沿って外へ回り込み、関節窩が前を向きます。胸を張るとその逆で、内側縁が背骨に寄ります。</li>
+<li><b>すくめる・下げるは背中の面に沿って。</b>肩甲骨の挙上・下制は肋骨の背面に沿って合計約10〜12cm。側面図の矢印の範囲です。</li>
+</ul>
+</div></section>
+
+<section class="band" id="dof" style="padding-top:0"><div class="wrap">
+<h2>3. 関節と自由度：肩甲骨は「自由に動く骨」にしない</h2>
+<table class="stack">
+<thead><tr><th>関節</th><th>動き</th><th>範囲の目安</th><th>幽霊モデルでの扱い</th></tr></thead>
+<tbody>
+<tr><td>胸鎖関節（胸骨–鎖骨）</td><td>挙上 / 下制<br>前方突出 / 後退<br>後方回旋（鎖骨の軸回り）</td><td class="n">約35–45° / 約5–10°<br>各 約15–25°<br>約40–50°</td><td>回転3自由度。体幹と肩をつなぐ唯一の骨の関節で、肩の動きの根元</td></tr>
+<tr><td>肩鎖関節（鎖骨–肩峰）</td><td>上方回旋<br>前後傾・内外旋</td><td class="n">約20–30°<br>各 数°〜15°</td><td>小さな回転3自由度。肩甲骨を肋骨面に沿わせるための微調整で、単独では動かさない</td></tr>
+<tr><td>肩甲胸郭関節（肩甲骨–肋骨の面）</td><td>挙上 / 下制<br>外転（前へ） / 内転（後へ）<br>上方回旋 / 下方回旋</td><td class="n">合計 約10–12cm<br>合計 約15cm<br>約60° / 約10°</td><td>骨同士の関節ではない。独立した自由度にせず、鎖骨の先に吊られて肋骨面に沿う拘束で決める</td></tr>
+<tr><td>肩甲上腕関節（関節窩–上腕骨頭）</td><td>屈曲 / 伸展<br>外転<br>内旋 / 外旋</td><td class="n">約120° / 約50°<br>約120°<br>約70° / 約90°</td><td>回転3自由度の球関節。袖の中を通る腕の根元</td></tr>
+<tr><td>肩全体</td><td>屈曲・外転</td><td class="n">約180°</td><td>肩甲上腕関節と肩甲骨が全体で約2:1。最初の約30°は肩甲骨がほぼ動かない。鎖骨も約30°持ち上がる</td></tr>
+<tr><td>頸椎 C1–C7</td><td>屈曲 / 伸展<br>側屈<br>回旋</td><td class="n">約50° / 約60°<br>約45°（片側）<br>約70°（片側）</td><td>6関節に配分。回旋の半分ほどは最上部のC1–C2</td></tr>
+<tr><td>胸椎 T1–T12</td><td>屈曲 / 伸展<br>側屈<br>回旋</td><td class="n">約35° / 約20°<br>約25°（片側）<br>約30–35°（片側）</td><td>肋骨が付くので前後の曲げは硬い。ねじりは意外とできる</td></tr>
+<tr><td>腰椎 L1–L5</td><td>屈曲 / 伸展<br>側屈<br>回旋</td><td class="n">約50° / 約25°<br>約25°（片側）<br>約5–10°（片側）</td><td>前後の曲げは大きく、ねじりはほとんどできない</td></tr>
+<tr><td>肋骨（肋椎関節）</td><td>呼吸による挙上</td><td class="n">数°</td><td>最初は胸郭ごと一つの剛体でよい</td></tr>
+</tbody></table>
+<div class="tree">
+<p class="k">骨のつながり（親 → 子）</p>
+<p>骨盤（固定）→ 腰椎 L5…L1 → 胸椎 T12…T1（＋胸郭：肋骨・胸骨）→ 頸椎 C7…C1 → 頭</p>
+<p>胸骨 → 鎖骨（胸鎖関節）→ 肩甲骨（肩鎖関節＋肋骨面の拘束）→ 上腕骨（肩甲上腕関節）→ 袖の中へ</p>
+<p class="k">木人形との違い：肩の球が胴体に直付けではなく、胸骨から伸びた鎖骨と、肋骨面を滑る肩甲骨の二段を経由します。肩甲骨は親子関係では鎖骨の子ですが、位置は鎖骨と肋骨面の両方で決まる「閉じた輪」です。</p>
+</div>
+</div></section>
+
+<section class="band" id="hanger" style="padding-top:0"><div class="wrap">
+<h2>4. ハンガー点：服はこの骨の点と面に掛かる</h2>
+<table class="stack">
+<thead><tr><th>支え</th><th>骨の位置</th><th>服での役割</th><th>一緒に動くもの</th></tr></thead>
+<tbody>
+<tr><td>後頸点 BNP</td><td>第7頸椎の棘突起（首を曲げると出る骨）</td><td>後ろ襟の中心</td><td>首の付け根（頸椎の下端）</td></tr>
+<tr><td>頸側点 SNP</td><td>首の付け根の横、第1肋骨の上</td><td>襟ぐりと肩線の始点</td><td>胸郭</td></tr>
+<tr><td>前頸点 FNP</td><td>頸窩（胸骨の上端のくぼみ）</td><td>前襟の中心</td><td>胸郭</td></tr>
+<tr><td>肩先点 SP</td><td>肩峰（肩甲骨の外端）</td><td>肩線の終点、袖付けの頂点</td><td>肩甲骨。腕を上げると上がる</td></tr>
+<tr><td>肩甲棘</td><td>肩甲骨の背面を斜めに走る稜</td><td>背中の布の上側の支え</td><td>肩甲骨</td></tr>
+<tr><td>胸骨と上位肋骨</td><td>胸の前の平らな面</td><td>前身頃が当たる面</td><td>胸郭</td></tr>
+<tr><td>肩甲骨の下角</td><td>背中の下の出っ張り</td><td>背中の布が当たる点。肩を前に出すと強く出る</td><td>肩甲骨</td></tr>
+</tbody></table>
+<p class="note">稜線より下（肋骨の下半分から下）は、ゆったりした服なら体から離れて垂れ下がる領域です。</p>
+</div></section>
+
+<section class="band" id="garment" style="padding-top:0"><div class="wrap">
+<h2>5. 服：体の形の殻ではなく、型紙を縫って骨に掛ける</h2>
+<p class="lede">普通のワイヤーフレームの服は、体の形をしたメッシュを骨に貼り付けて一緒に動かします。これでは体に色を塗ったのと変わらず、重さもたるみも出ません。この設計では実際の服と同じように、平らな型紙を縫い合わせ、首の付け根と肩線だけを骨に留めます。残りは布として垂れさせます。</p>
+<table class="stack">
+<thead><tr><th>項目</th><th>体の形のメッシュ（普通の作り方）</th><th>型紙の服（この設計）</th></tr></thead>
+<tbody>
+<tr><td>形の元</td><td>体の表面を少し膨らませた殻</td><td>平らな型紙を縫い合わせた筒</td></tr>
+<tr><td>骨とのつながり</td><td>全部の頂点が骨の重みで動く</td><td>ピン点（首の付け根と肩線）だけ骨に固定</td></tr>
+<tr><td>それ以外の部分</td><td>体と一緒に伸び縮みする</td><td>布として垂れ、体の代用形状にぶつかって止まる</td></tr>
+<tr><td>しわ・たるみ</td><td>描かない限り出ない</td><td>布の長さの余りと不足から自然に出る</td></tr>
+<tr><td>体との隙間</td><td>どこでも一定</td><td>型紙のゆとりと姿勢で変わる</td></tr>
+</tbody></table>
+
+<figure style="margin-top:24px"><svg id="pv" class="dg" role="img" aria-label="Tシャツ型の型紙。前身頃、後身頃、袖。同じ記号の辺を縫い合わせ、首の付け根と肩線の点を骨に留める。"></svg>
+<figcaption><b>型紙（実寸cm、半袖Tシャツ型）。</b>同じ記号の辺どうしを縫い合わせます。A 肩線、B 脇線、C 前の袖ぐり＝袖山の前半分、C′ 後ろの袖ぐり＝袖山の後ろ半分、D 袖下。朱の点がピン（骨に留める点）、朱の辺が肩線です。胸囲は体92cm＋ゆとり12cmで104cm。三角の網目は布の計算点の間隔（約2cm）の目安です。「わ」は中心で折り返して一枚で裁つ線です。</figcaption></figure>
+
+<div class="two" style="margin-top:24px">
+<figure><svg id="xv" class="dg" role="img" aria-label="脇の高さの断面。胸郭の楕円、胸のプレート、肩甲骨の板、腕の円の外側を布が一周する。肩を前に出すと背中の布が張る。"></svg>
+<div class="seg" role="radiogroup" aria-label="胸のプレート">
+<label><input type="radio" name="plate" value="none">なし</label><label><input type="radio" name="plate" value="fem" checked>女性：ひとつのふくらみ</label><label><input type="radio" name="plate" value="male">筋肉質の男性：硬いベスト</label></div>
+<div class="ctl"><label for="pro2">肩を前へ出す ⇄ 胸を張る</label><output id="pro2O" for="pro2"></output><input type="range" id="pro2" min="-12" max="20" step="1" value="16"></div>
+<ul class="rd-out"><li>背中の布（背幅） <b id="bkO"></b></li><li>胸の布（胸幅） <b id="ftO"></b></li></ul>
+<figcaption><b>脇の高さの断面（上が前）。</b>灰色が衝突用の代用形状で、胸郭の楕円、胸のプレート、肩甲骨の板（筋肉の厚み込み）、腕のカプセル（断面では円）です。紫が布。布の長さは型紙で決まっていて、前後それぞれ4cmのゆとりを持たせています。足りない所は<b class="red">朱</b>で張り、余った所はたるみます。</figcaption></figure>
+<figure><svg id="av" class="dg" role="img" aria-label="正面から見た服の片側。腕を上げると肩先のピンが上がり、脇から裾へ引きじわが出て、裾の脇側が持ち上がる。"></svg>
+<div class="ctl"><label for="abd2">腕を横に上げる</label><output id="abd2O" for="abd2"></output><input type="range" id="abd2" min="0" max="180" step="1" value="120"></div>
+<ul class="rd-out"><li>肩先のピンの上昇 <b id="spO"></b></li><li>裾の脇側の持ち上がり <b id="hmO"></b></li></ul>
+<figcaption><b>正面（図の右側の腕だけ動かす）。</b>肩線のピンは肩甲骨と一緒に動きます。袖ぐりの下（脇）の布は腕に引かれて上がり、脇線の布の長さは変わらないので裾が持ち上がります。しわの線は出る向きの説明用です。</figcaption></figure>
+</div>
+<ul class="pts">
+<li><b>肩を前に出すと背中が張る。</b>肩甲骨と腕が前へ回り込み、背中側の周り（背幅）が約10cm伸びます。型紙のゆとりを超えた分は布が張り、肩甲骨の上に横向きの張りじわが出ます。胸を張るとその逆で、背中の布が余って縦のたるみになります。</li>
+<li><b>胸のプレートは一枚で足りる。</b>布は胸の谷に入り込まずに橋を架けるので、ふくらみを二つ別に作る必要はありません。女性は浅い谷のあるひとつのふくらみ、筋肉質の男性は硬いベスト状の板を、肋骨の楕円の上に重ねます。</li>
+<li><b>脇のしわは袖ぐりの位置で決まる。</b>腕を下ろすと袖下と脇に布が余ってたるみます。上げると袖ぐりの下が腕に引っ張られ、脇から裾へ斜めの引きじわが出て、裾の脇側が持ち上がります。</li>
+<li><b>1フレームの順番。</b>骨を動かす → ピン点を骨に合わせる → 重力と布の拘束（伸び・せん断・曲げ）を数回解く → 代用形状の外へ押し出す。縫い目は頂点の共有で、最初に一度だけ体の周りで閉じます。</li>
+</ul>
+</div></section>
+
+<script>
+{
+const f2=n=>(+n).toFixed(2), pt=p=>f2(p[0])+' '+f2(p[1]), D=Math.PI/180;
+const add=(a,b)=>[a[0]+b[0],a[1]+b[1]], sub=(a,b)=>[a[0]-b[0],a[1]-b[1]], mul=(a,k)=>[a[0]*k,a[1]*k];
+const rot=(p,a)=>[p[0]*Math.cos(a)-p[1]*Math.sin(a),p[0]*Math.sin(a)+p[1]*Math.cos(a)];
+const unit=a=>{const l=Math.hypot(a[0],a[1])||1;return[a[0]/l,a[1]/l]};
+const lerp=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
+function lab(t,x,y,a,p,cls=''){
+  const sx=a==='end'?x+.4:a==='start'?x-.4:x, sy=a==='middle'?(p[1]>y?y+.5:y-1.5):y-.45;
+  return `<line class="ld" x1="${f2(sx)}" y1="${f2(sy)}" x2="${f2(p[0])}" y2="${f2(p[1])}"/><circle class="dt" cx="${f2(p[0])}" cy="${f2(p[1])}" r=".28"/><text class="lb ${cls}" x="${f2(x)}" y="${f2(y)}" text-anchor="${a}">${t}</text>`;
+}
+function grid(id,vb){const[x,y,w,h]=vb;return `<defs><pattern id="${id}" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M5 0H0V5" class="gr"/></pattern><marker id="${id}a" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="1.1" markerHeight="1.1" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L6 3L0 6z" class="mk"/></marker></defs><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#${id})"/>`;}
+const bar=(x,y)=>`<path class="ar" d="M${x} ${y}h5M${x} ${y-.4}v.8M${x+5} ${y-.4}v.8"/><text class="lb s" x="${x+2.5}" y="${y-.7}" text-anchor="middle">5cm</text>`;
+const txt=(t,x,y,a='start',c='lb s')=>`<text class="${c}" x="${x}" y="${y}" text-anchor="${a}">${t}</text>`;
+const setVB=(el,vb)=>el.setAttribute('viewBox',vb.join(' '));
+
+/* ---------- 胸郭（正面・背面共通の右半分） ---------- */
+const hw=y=>y<22.5?6+8.5*Math.sin(Math.PI/2*Math.min(1,Math.max(0,(y-4.7)/17.8))):14.5-(y-22.5)**2*.0165;
+const cageO=(()=>{let s='M0 4.6L6 4.7';for(let y=5.2;y<34.6;y+=.6)s+='L'+pt([hw(y),y]);return s+'L12.08 34.6';})();
+const costal='C9.5 33 5.5 29 2.6 25.6L0.6 25.4';
+const cageR=()=>`<path class="cg" d="${cageO}${costal}L0 25.4Z"/><path class="ol" d="${cageO}"/><path class="ol" d="M12.08 34.6${costal}"/>`;
+
+/* ---------- 肩甲骨（背面・右、静止位置） ---------- */
+const S0={SA:[7,2.5],SB:[12.3,3.6],CN:[14.6,5.6],GC:[15.7,7.3],GL:[15,9.1],IA:[9.8,17.5],MC:[5.9,9.2],
+  SR:[6.4,6.6],SQ:[12,5],AC:[17.1,3.9],SP:[17.6,3.4],K1:[16,3.2],K2:[18.7,3.4],K3:[18.9,4.7],K4:[16.3,5],HC:[17.2,7.4]};
+const WRAP=new Set(['SA','IA','MC']);
+const scapP=S=>`M${pt(S.SA)}L${pt(S.SB)}L${pt(S.CN)}Q${pt(S.GC)} ${pt(S.GL)}L${pt(S.IA)}Q${pt(S.MC)} ${pt(S.SA)}Z`;
+const spineP=S=>`M${pt(S.SR)}Q${pt(S.SQ)} ${pt(S.AC)}`;
+const knobP=S=>`M${pt(S.K1)}L${pt(S.K2)}L${pt(S.K3)}L${pt(S.K4)}Z`;
+
+/* ---------- 図1a 正面 ---------- */
+(function(){
+  const vb=[-31,-12,62,59], el=document.getElementById('fv'); setVB(el,vb);
+  let r=cageR();
+  for(let i=1;i<=7;i++){const ys=8.2+2.3*(i-1), yl=i===1?5.3:ys-2.6, xl=hw(yl)-.15; r+=`<path class="rb" d="M2.3 ${f2(ys)}Q${pt([xl*.62,ys-.1])} ${pt([xl,yl])}"/>`;}
+  [[21.7,6.5,29],[24,9.2,31.5],[26.3,11.3,33.6]].forEach(([yl,cx,cy])=>{const xl=hw(yl)-.15;r+=`<path class="rb" d="M${pt([xl,yl])}Q${pt([xl*.85,yl+2.2])} ${pt([cx,cy])}"/>`;});
+  r+=`<path class="sc gh" d="${scapP(S0)}"/>`;
+  r+=`<path class="bn" d="M0 7L2.5 7.3L2.7 11.4L1.9 12L2 22.2L1.1 23.9L.7 25.6L0 25.8" style="stroke:none"/><path class="ol" d="M0 7L2.5 7.3L2.7 11.4L1.9 12L2 22.2L1.1 23.9L.7 25.6L0 25.8"/>`;
+  r+=`<path class="sc" d="M11.6 4.6Q13.6 4.4 13.4 6.6L12.5 6.9Q12.6 5.6 11.4 5.5Z"/>`;
+  r+=`<path class="hm" d="M16.6 9.2L17.3 30L19.5 30L19.8 9.4Z" style="opacity:.75"/><circle class="hm" cx="17.4" cy="7.4" r="2.3"/>`;
+  r+=`<path class="sc" d="${knobP(S0)}"/><path class="cl" d="M2.7 7.3C7 7.9 11 5.6 17 4.1"/><circle class="jt" cx="2.6" cy="7.25" r=".55"/>`;
+  r+=`<path class="dsh" d="M5.6 -11V1.4"/><path class="rdl" d="M0 7Q4.9 6.4 6 1.6L17.6 3.4"/><circle class="rp" cx="6" cy="1.6" r=".5"/><circle class="rp" cx="17.6" cy="3.4" r=".5"/>`;
+  let s=grid('g1',vb)+`<g id="fR">${r}</g><use href="#fR" transform="scale(-1 1)"/><circle class="rp" cx="0" cy="7" r=".5"/>`;
+  s+=lab('頸側点 SNP',9.5,-2,'start',[6,1.6])+lab('肩峰＝肩先点 SP',20.3,.6,'start',[17.6,3.4])+lab('鎖骨',21.5,6.6,'start',[14,4.8])
+   +lab('烏口突起',21.5,10.2,'start',[13.1,6.5])+lab('上腕骨',21.5,18,'start',[18.5,18]);
+  s+=lab('頸窩＝前頸点 FNP',-8.5,-5,'end',[0,7])+lab('胸鎖関節',-21.5,3.5,'end',[-2.6,7.25])+lab('肩甲骨（奥）',-21.5,11.5,'end',[-13.4,12.2])
+   +lab('胸骨',-21.5,16.5,'end',[-1.5,16.5])+lab('肋骨',-21.5,21,'end',[-8,19.3])+lab('剣状突起',-21.5,25.5,'end',[-.4,25.5])+lab('肋骨弓',-21.5,30.5,'end',[-7,30.4]);
+  s+=txt('右',-29,-9.5,'start','lb')+txt('左',29,-9.5,'end','lb')+bar(-29,44);
+  el.innerHTML=s;
+})();
+
+/* ---------- 図1b 背面（右腕の外転） ---------- */
+function backRibs(){let s='';for(let i=1;i<=12;i++){const y=2.35*i+2.2;
+  if(i<=10){const yl=y+3.2,xl=hw(yl)-.15;s+=`<path class="rb" d="M1.9 ${f2(y)}Q${pt([xl*.55,y-.3])} ${pt([xl,yl])}"/>`;}
+  else s+=`<path class="rb" d="M1.9 ${f2(y)}Q${pt([5.5,y+.5])} ${pt([i===11?10.5:7.5,y+(i===11?3.6:2.8)])}"/>`;}return s;}
+function vertebraeBack(){let s='';const v=(y,w,h)=>s+=`<rect class="bn" x="${f2(-w/2)}" y="${f2(y-h/2)}" width="${f2(w)}" height="${f2(h)}" rx=".3"/>`;
+  for(let k=2;k<=6;k++)v(-2*(7-k),1.1,1.1); v(0,1.6,1.4); for(let i=1;i<=12;i++)v(2.35*i,1.4,1.4); for(let j=1;j<=5;j++)v(28.2+3.5*j,2,2.2); return s;}
+function scapPose(abd){
+  const s=abd<=30?0:(abd-30)*.4, t=s/60, phi=-s*D, piv=lerp([11,8],[15.5,5],t), dy=-2.5*t, S={};
+  for(const k in S0){let p=add(piv,rot(sub(S0[k],piv),phi));p[1]+=dy;if(WRAP.has(k)&&p[0]>13)p[0]=13+4*Math.tanh((p[0]-13)/4);S[k]=p;}
+  return {S,s};
+}
+function backSide(S,abd){
+  const dir=[Math.sin(abd*D),Math.cos(abd*D)], n=[dir[1],-dir[0]], a=add(S.HC,mul(dir,1.6)), b=add(S.HC,mul(dir,18));
+  return `<path class="cl gh" d="M2.6 7.2L${pt(S.AC)}"/><path class="sc" d="${scapP(S)}"/><path class="scl" d="${spineP(S)}"/><path class="sc" d="${knobP(S)}"/>`
+   +`<path class="hm" d="M${pt(add(a,mul(n,1.05)))}L${pt(add(b,mul(n,.8)))}L${pt(sub(b,mul(n,.8)))}L${pt(sub(a,mul(n,1.05)))}Z" style="opacity:.8"/><circle class="hm" cx="${f2(S.HC[0])}" cy="${f2(S.HC[1])}" r="2.3"/>`
+   +`<path class="rdd" d="${spineP(S)}"/><path class="rdl" d="M0 0L6 1.6L${pt(S.SP)}"/><circle class="rp" cx="6" cy="1.6" r=".5"/><circle class="rp" cx="${f2(S.SP[0])}" cy="${f2(S.SP[1])}" r=".5"/>`;
+}
+const bv=document.getElementById('bv'), bVB=[-31,-19,69,66]; setVB(bv,bVB);
+const bStatic=grid('g2',bVB)+`<g id="bR" transform="translate(0 -2)">${cageR()}${backRibs()}</g><use href="#bR" transform="scale(-1 1)"/>${vertebraeBack()}`;
+const bLabels=lab('第7頸椎＝後頸点 BNP',-8.5,-7,'end',[0,0])+lab('肩先点 SP',-21.5,-1.8,'end',[-17.6,3.4])+lab('上角',-21.5,2.6,'end',[-7,2.5])
+ +lab('肩甲棘',-21.5,7,'end',[-11.9,5.1])+lab('内側縁',-21.5,11.6,'end',[-7.15,9.6])+lab('下角',-21.5,17.5,'end',[-9.8,17.5])
+ +lab('肋骨',-21.5,23.5,'end',[-8,24.6])+lab('胸椎',-21.5,29,'end',[-.8,21.2])+lab('腰椎',-21.5,38,'end',[-1,38.7])
+ +txt('左',-29,-16.5,'start','lb')+txt('右',36,-16.5,'end','lb')+bar(29,44);
+const rest=scapPose(0).S;
+function drawBack(){
+  const abd=+document.getElementById('abd').value, {S,s}=scapPose(abd);
+  bv.innerHTML=bStatic+`<g transform="scale(-1 1)">${backSide(rest,0)}</g>`+backSide(S,abd)+`<circle class="rp" cx="0" cy="0" r=".5"/>`+bLabels;
+  document.getElementById('abdO').textContent=abd+'°';
+  document.getElementById('ghO').textContent=Math.round(abd-s)+'°';
+  document.getElementById('srO').textContent=Math.round(s)+'°';
+}
+document.getElementById('abd').addEventListener('input',drawBack); drawBack();
+
+/* ---------- 図2a 側面（背骨のS字） ---------- */
+const P=[[0,47],[1.8,43.8],[2.6,40.3],[2.6,36.8],[1.9,33.4],[0.8,30.3],[-0.4,27.7],[-1.5,25.3],[-2.3,22.9],[-2.9,20.5],[-3.2,18.1],[-3.3,15.8],[-3.2,13.5],[-2.9,11.3],[-2.4,9.1],[-1.8,6.9],[-1.1,4.8],[-0.4,2.7],[0.3,0.8],[1.1,-1.1],[1.8,-3],[2.3,-4.9],[2.6,-6.8],[2.7,-8.7],[2.6,-11]];
+const SEG=[],ANG=[];for(let k=0;k<24;k++){const d=sub(P[k+1],P[k]);SEG.push(Math.hypot(d[0],d[1]));ANG.push(Math.atan2(d[1],d[0]));}
+const reg=k=>k<=5?0:k<=17?1:2, CNT=[6,12,6], FLEX=[50,35,50], EXT=[25,20,60];
+function chain(f){const Q=[P[0]],ang=[];let d=0;for(let k=0;k<24;k++){const r=reg(k);d+=(f>=0?f*FLEX[r]:f*EXT[r])/CNT[r]*D;const a=ANG[k]+d;ang.push(a);Q.push(add(Q[k],[SEG[k]*Math.cos(a),SEG[k]*Math.sin(a)]));}return{Q,ang};}
+function frame(Q,ang,k){const da=ang[k]-ANG[k];return{tf:p=>add(Q[k],rot(sub(p,P[k]),da)),tr:`translate(${pt(Q[k])}) rotate(${f2(da/D)}) translate(${pt(mul(P[k],-1))})`};}
+function vert(Q,k){
+  const u=unit(sub(Q[Math.min(k+1,24)],Q[k-1])), f=[-u[1],u[0]], c=Q[k];
+  const [w,h,L,Dd]=k<=5?[4.2,2.6,4.2,.4]:k<=17?[2.8,1.75,4.8,2.6]:k===18?[1.9,1.4,4.2,1.2]:k===24?[1.9,1.1,1.2,.3]:[1.9,1.4,3,1];
+  const q=(a,b)=>add(add(c,mul(f,a)),mul(u,b));
+  const s0=q(-w/2,0), s1=sub(add(c,mul(f,-(w/2+L))),mul(u,Dd));
+  return {s:`<path class="spn" d="M${pt(s0)}L${pt(s1)}"/><path class="spi" d="M${pt(s0)}L${pt(s1)}"/><path class="bn" d="M${pt(q(-w/2,h/2))}L${pt(q(w/2,h/2))}L${pt(q(w/2,-h/2))}L${pt(q(-w/2,-h/2))}Z"/>`,tip:s1};
+}
+const RC='M-3 1.5C-8 4 -10 12 -9.5 17C-9 24 -7 29 -4 32C0 35 6 33 10 29C13 27 14.5 25 15 23L12.3 11L11 6C6 4 1 2 -3 1.5Z';
+const sv=document.getElementById('sv'), sVB=[-30,-32,62,92]; setVB(sv,sVB);
+function drawSide(){
+  const fv=+document.getElementById('flex').value/100, C=chain(fv), g=C.ang[11]-ANG[11], Q11=C.Q[11];
+  const Q=C.Q.map(q=>add(P[11],rot(sub(q,Q11),-g))), ang=C.ang.map(a=>a-g), R=frame(Q,ang,11), H=frame(Q,ang,23);
+  const pelT=`translate(${pt(P[11])}) rotate(${f2(-g/D)}) translate(${pt(mul(Q11,-1))})`;
+  let ribs='';for(let k=0;k<12;k++){const y=1+2.6*k;ribs+=`<path class="rb" d="M-12 ${f2(y)}L18 ${f2(y+12.5)}"/>`;}
+  let vs='',tip7;for(let k=1;k<=24;k++){const v=vert(Q,k);vs+=v.s;if(k===18)tip7=v.tip;}
+  const hc=R.tf([2.6,7.6]);
+  const snp=R.tf([3.8,.8]), fnp=R.tf([11.1,5.9]), sp=R.tf([1.6,3.2]), c1=R.tf([0,-.4]), c2=R.tf([8,3.6]);
+  let s=grid('g3',sVB)+`<defs><clipPath id="rcC"><path d="${RC}"/></clipPath></defs>`;
+  s+=`<g transform="${pelT}"><path class="dsh" d="M-8 41Q2 35.5 12.5 44.5L10.5 51Q4 55 -3 57"/><path class="bn" d="M-1.8 46L2.2 47.6Q1.5 53 -2.2 57.5L-4 56.5Q-3.5 51 -1.8 46Z"/></g>`;
+  const pel=add(P[11],rot(sub([-1.5,50],Q11),-g));
+  s+=`<g transform="${R.tr}"><path class="cgt" d="${RC}"/><g clip-path="url(#rcC)">${ribs}</g><path class="ol" d="${RC}"/></g>`;
+  s+=vs;
+  s+=`<g transform="${R.tr}"><path class="bn" d="M10.6 6.2L11.6 5.8L13 10.8L15.6 22.6L15.2 24.2L14.3 23L11.7 11.2Z"/>`
+    +`<path class="sc" d="M-7.5 2.5L-1 3.6L1.2 5.8Q2 7.5 1.4 9.2L-8.8 17.5Q-10.8 10 -7.5 2.5Z"/><path class="scl" d="M-9.8 6.2Q-4 4.6 1.6 3.4"/><path class="sc" d="M0 2.7L2.6 2.9L2.8 4.1L.3 4.4Z"/>`
+    +`<path class="rdd" d="M-9.8 6.2Q-4 4.6 1.6 3.4"/><path class="ar" d="M-11.2 -.5Q-13.4 9 -11.8 20" marker-start="url(#g3a)" marker-end="url(#g3a)"/></g>`;
+  s+=`<path class="hm" d="M${pt(add(hc,[-1,1.6]))}L${pt(add(hc,[-.4,20]))}L${pt(add(hc,[1.6,20]))}L${pt(add(hc,[1.1,1.6]))}Z" style="opacity:.8"/><circle class="hm" cx="${f2(hc[0])}" cy="${f2(hc[1])}" r="2.3"/>`;
+  s+=`<g transform="${R.tr}"><path class="cl" d="M1.8 3.8C4.5 3.4 7.5 6.8 10.9 6.4"/><circle class="jt" cx="10.9" cy="6.4" r=".55"/></g>`;
+  s+=`<g transform="${H.tr}"><ellipse class="dsh" cx="5.8" cy="-19" rx="8.6" ry="10.4"/><path class="dsh" d="M14.3 -18l1.3 2.4-1.3.6"/><text class="lb s" x="5.8" y="-19" text-anchor="middle">頭（参考）</text></g>`;
+  s+=`<path class="rdl" d="M${pt(tip7)}Q${pt(c1)} ${pt(snp)}Q${pt(c2)} ${pt(fnp)}"/>`;
+  [tip7,snp,fnp,sp].forEach(p=>s+=`<circle class="rp" cx="${f2(p[0])}" cy="${f2(p[1])}" r=".5"/>`);
+  s+=lab('頸椎（前弯）',-14.2,-7,'end',Q[21])+lab('後頸点 BNP',-14.2,-2.5,'end',tip7)+lab('肩先点 SP',-14.2,1.6,'end',sp)
+   +lab('肩甲骨',-14.2,5.8,'end',R.tf([-6,10]))+lab('滑走 約10–12cm',-14.2,13,'end',R.tf([-12.6,9.6]))
+   +lab('胸椎（後弯）',-14.2,22,'end',Q[9])+lab('腰椎（前弯）',-14.2,37,'end',Q[3])+lab('仙骨・骨盤',-14.2,51,'end',pel);
+  s+=lab('鎖骨',19,-1,'start',R.tf([6.5,5.2]))+lab('頸窩＝前頸点 FNP',19,3.2,'start',fnp)+lab('胸骨',19,14,'start',R.tf([13.6,16]))
+   +lab('胸郭',19,26,'start',R.tf([10,28]))+lab('上腕骨',19,32,'start',add(hc,[1.4,14]));
+  s+=txt('← 後',-28,-29.5,'start','lb')+txt('前 →',31,-29.5,'end','lb')+bar(19,57);
+  sv.innerHTML=s;
+  const sum=r=>Math.round(fv>=0?fv*FLEX[r]:fv*EXT[r]);
+  const fmt=v=>(v>0?'前屈 ':v<0?'後屈 ':'')+Math.abs(v)+'°';
+  document.getElementById('flexO').textContent=fmt(sum(0)+sum(1)+sum(2))+'（合計）';
+  document.getElementById('lO').textContent=fmt(sum(0));document.getElementById('tO').textContent=fmt(sum(1));document.getElementById('cO').textContent=fmt(sum(2));
+}
+document.getElementById('flex').addEventListener('input',drawSide); drawSide();
+
+/* ---------- 図2b 上面（肩の前後） ---------- */
+const T={SC:[2.5,12],AC:[17,3.5],M:[6.8,-4.3],G:[15,.8]};
+const bu=unit(sub(T.G,T.M)), bn=[bu[1],-bu[0]];
+T.S1=add(add(T.M,mul(bu,1.5)),mul(bn,.4)); T.S2=add(add(T.M,mul(bu,7)),mul(bn,2.2));
+const LC=Math.hypot(14.5,8.5), C0=Math.atan2(-8.5,14.5), RR=Math.hypot(...sub(T.M,T.AC)), TH0=Math.atan2(T.M[1]-T.AC[1],T.M[0]-T.AC[0]);
+const EC=[0,4], ERX=13, ERY=8.3/Math.sqrt(1-(6.8/13)**2);
+const E=p=>((p[0]-EC[0])/ERX)**2+((p[1]-EC[1])/ERY)**2-1;
+function pose(p){
+  const c=C0+p*D, AC=add(T.SC,[LC*Math.cos(c),LC*Math.sin(c)]);
+  let best=null,prev=null;
+  for(let th=TH0-.9;th<=TH0+.9;th+=.004){const v=E(add(AC,[RR*Math.cos(th),RR*Math.sin(th)]));
+    if(prev&&prev[1]*v<=0){const r=prev[0]+(th-prev[0])*prev[1]/(prev[1]-v);if(best===null||Math.abs(r-TH0)<Math.abs(best-TH0))best=r;}prev=[th,v];}
+  const dth=(best??TH0)-TH0, tf=q=>add(AC,rot(sub(q,T.AC),dth));
+  const o={AC,M:tf(T.M),G:tf(T.G),S1:tf(T.S1),S2:tf(T.S2)}; o.HC=add(o.G,mul(unit(sub(o.G,o.M)),2.3)); return o;
+}
+function topSide(o,sg,cls){
+  const X=q=>[sg*q[0],-q[1]], d=unit(sub(o.AC,T.SC)), n=[-d[1],d[0]];
+  const c1=add(add(T.SC,mul(d,LC*.33)),mul(n,1.1)), c2=sub(add(T.SC,mul(d,LC*.7)),mul(n,.9)), h=X(o.HC);
+  return `<g class="${cls}"><path class="cl" d="M${pt(X(T.SC))}C${pt(X(c1))} ${pt(X(c2))} ${pt(X(o.AC))}"/><path class="scl" d="M${pt(X(o.M))}L${pt(X(o.G))}"/>`
+   +`<path class="scl" style="stroke-width:.35" d="M${pt(X(o.S1))}L${pt(X(o.S2))}L${pt(X(o.AC))}"/><circle class="hm" cx="${f2(h[0])}" cy="${f2(h[1])}" r="2.3"/></g>`;
+}
+const tv=document.getElementById('tv'), tVB=[-29,-19,56,31]; setVB(tv,tVB);
+const r0=pose(0);
+function drawTop(){
+  const p=+document.getElementById('pro').value, o=pose(p), X=q=>[-q[0],-q[1]];
+  let s=grid('g4',tVB)+`<ellipse class="dsh" cx="0" cy="-4" rx="${ERX}" ry="${f2(ERY)}"/><ellipse class="cg" cx="0" cy="-4" rx="11.6" ry="8.4"/><ellipse class="ol" cx="0" cy="-4" rx="11.6" ry="8.4"/>`;
+  s+=`<path class="spn" d="M0 2.6L0 6.5M-3.3 3.6L0 2.4L3.3 3.6"/><path class="spi" d="M0 2.6L0 6.5M-3.3 3.6L0 2.4L3.3 3.6"/><circle class="bn" cx="0" cy="1" r="1.9"/><rect class="bn" x="-1.6" y="-13.4" width="3.2" height="1.2" rx=".3"/>`;
+  if(p!==0)s+=topSide(r0,1,'gh')+topSide(r0,-1,'gh');
+  s+=topSide(o,1,'')+topSide(o,-1,'')+`<circle class="jt" cx="2.5" cy="-12" r=".5"/><circle class="jt" cx="-2.5" cy="-12" r=".5"/>`;
+  const dc=unit(sub(o.AC,T.SC)), mid=X(add(T.SC,mul(dc,LC*.5))), bm=X(lerp(o.M,o.G,.5));
+  s+=lab('鎖骨',-20.5,-14.5,'end',mid)+lab('肩峰',-20.5,-9.5,'end',X(o.AC))+lab('上腕骨頭',-20.5,-4.5,'end',X(add(o.HC,[0,0])))
+   +lab('肩甲骨',-20.5,1.5,'end',bm)+lab('内側縁',-20.5,7,'end',X(o.M));
+  s+=lab('胸骨',0,-16.3,'middle',[0,-13.4])+lab('棘突起',4,9.5,'start',[0,6.5])+lab('肩甲骨が滑る面',13.5,8.5,'start',[9,3.03])+lab('胸郭',15,-15,'start',[8.5,-9.71]);
+  s+=txt('前',-27.5,-16.5,'start','lb')+txt('後',-27.5,10.5,'start','lb')+bar(16,10.6);
+  tv.innerHTML=s;
+  document.getElementById('proO').textContent=p>0?'前へ '+p+'°':p<0?'後へ '+(-p)+'°':'中間';
+  document.getElementById('mdO').textContent=Math.abs(o.M[0]).toFixed(1)+'cm';
+  document.getElementById('anO').textContent='背中の面から '+Math.round(Math.atan2(o.G[1]-o.M[1],o.G[0]-o.M[0])/D)+'°';
+  const fw=o.AC[1]-T.AC[1]; document.getElementById('fwO').textContent=(fw>=0?'前へ ':'後へ ')+Math.abs(fw).toFixed(1)+'cm';
+}
+document.getElementById('pro').addEventListener('input',drawTop); drawTop();
+
+/* ---------- 図5a 型紙 ---------- */
+(function(){
+  const el=document.getElementById('pv'), vb=[-2,-9,168,88]; setVB(el,vb);
+  const FR={fill:'M0 9Q6.5 8.5 7.5 0L19 4.5C17.8 8 17.3 11 17.5 13C17.8 18 21 21.6 26 22L26 68L0 68Z',
+    e:[['ct','M0 9Q6.5 8.5 7.5 0'],['rdl','M7.5 0L19 4.5'],['sm','M19 4.5C17.8 8 17.3 11 17.5 13C17.8 18 21 21.6 26 22'],['sm','M26 22L26 68'],['ct','M26 68L0 68']]};
+  const BK={fill:'M0 2.5Q6 2.3 7.5 0L19.5 4.5C18.6 8 18.4 11 18.6 13C18.9 18 21.5 21.7 26 22L26 68L0 68Z',
+    e:[['ct','M0 2.5Q6 2.3 7.5 0'],['rdl','M7.5 0L19.5 4.5'],['sm','M19.5 4.5C18.6 8 18.4 11 18.6 13C18.9 18 21.5 21.7 26 22'],['sm','M26 22L26 68'],['ct','M26 68L0 68']]};
+  const SL={fill:'M0 0C5 0 9 4 11 7C13 10 15.5 12.6 18 13L16 25L0 25Z',
+    e:[['sm','M0 0C5 0 9 4 11 7C13 10 15.5 12.6 18 13'],['sm','M18 13L16 25'],['ct','M16 25L0 25']]};
+  const half=P=>`<path class="cg" d="${P.fill}"/><path class="msh" d="${P.fill}"/>`+P.e.map(([c,d])=>`<path class="${c==='rdl'?'sm':c}" d="${d}"/>`+(c==='rdl'?`<path class="rdl" d="${d}"/>`:'')).join('');
+  const piece=(id,P,cx)=>`<g transform="translate(${cx} 0)"><g id="${id}">${half(P)}</g><use href="#${id}" transform="scale(-1 1)"/></g>`;
+  const tag=(t,x,y)=>`<circle class="tg" cx="${x}" cy="${y}" r="1.7"/><text class="lbP" x="${x}" y="${y+.8}" text-anchor="middle" style="font-weight:700">${t}</text>`;
+  const pin=(x,y)=>`<circle class="rp" cx="${x}" cy="${y}" r=".9" style="stroke-width:.4"/>`;
+  const t=(s,x,y,a='middle',c='lbP')=>`<text class="${c}" x="${x}" y="${y}" text-anchor="${a}">${s}</text>`;
+  let s=`<defs><pattern id="tri" width="2" height="3.464" patternUnits="userSpaceOnUse"><path d="M0 0H2M0 1.732H2M0 0L2 3.464M2 0L0 3.464" class="msl"/></pattern></defs>`;
+  s+=piece('pF',FR,26)+piece('pB',BK,90)+piece('pS',SL,142);
+  s+=`<path class="dsh" d="M26 9V68M90 2.5V68"/><path class="ar" d="M142 4V22" marker-end="url(#g5a)" marker-start="url(#g5a)"/>`;
+  s+=`<defs><marker id="g5a" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="1.6" markerHeight="1.6" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L6 3L0 6z" class="mk"/></marker></defs>`;
+  [26,90].forEach(cx=>{s+=pin(cx-7.5,0)+pin(cx+7.5,0)+pin(cx-(cx===26?19:19.5),4.5)+pin(cx+(cx===26?19:19.5),4.5);});
+  s+=pin(26,9)+pin(90,2.5)+`<path class="mk" d="M141 -.2L143 -.2L142 1.6Z"/>`;
+  s+=tag('A',40,-.2)+tag('A',12,-.2)+tag('C',46.8,12)+tag('C',5.2,12)+tag('B',49,45)+tag('B',3,45);
+  s+=tag('A',104,-.2)+tag('A',76,-.2)+tag('C′',111.2,12)+tag('C′',68.8,12)+tag('B',113,45)+tag('B',67,45);
+  s+=tag('C',156,5)+tag('C′',128,5)+tag('D',162.3,19)+tag('D',121.7,19);
+  s+=t('わ',27.6,40,'start','lbP s')+t('わ',91.6,40,'start','lbP s')+t('布目',143.5,14,'start','lbP s');
+  s+=t('前身頃',26,75.5,'middle','lbP b')+t('後身頃',90,75.5,'middle','lbP b')+t('袖（2枚）',142,31,'middle','lbP b');
+  s+=t('前頸点',26,12.8)+t('後頸点',90,6.3)+t('頸側点',18.5,-3)+t('肩先点',45,7.7,'middle')+t('肩先点に合わせる',142,-3.2);
+  s+=`<path class="ar" d="M0 78h10M0 77.3v1.4M10 77.3v1.4"/>`+t('10cm',5,76.6,'middle','lbP s');
+  el.innerHTML=s;
+})();
+
+/* ---------- 図5b 脇の高さの断面 ---------- */
+const ribF=x=>4+8.4*Math.sqrt(Math.max(0,1-(x/11.6)**2));
+const PLATE={none:()=>0,
+  fem:x=>Math.abs(x)<11?4.3*(Math.exp(-(((x-6)/5.2)**2))+Math.exp(-(((x+6)/5.2)**2))):0,
+  male:x=>Math.abs(x)<11?2.4*(1-(x/11)**4):0};
+function hull(P){P=P.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);const lo=[],up=[];
+  for(const p of P){while(lo.length>1&&cr(lo[lo.length-2],lo[lo.length-1],p)<=0)lo.pop();lo.push(p);}
+  for(const p of P.reverse()){while(up.length>1&&cr(up[up.length-2],up[up.length-1],p)<=0)up.pop();up.push(p);}return lo.slice(0,-1).concat(up.slice(0,-1));}
+function proxy(p,v){
+  const o=pose(p),A=[],sh=[];
+  for(let i=0;i<72;i++){const a=i*5*D;A.push([11.6*Math.cos(a),4+8.4*Math.sin(a)]);}
+  const pl=[];for(let x=-11;x<=11.01;x+=.5){const h=PLATE[v](x);if(h>0){const q=[x,ribF(x)+h];A.push(q);pl.push(q);}}
+  const n=unit([o.G[1]-o.M[1],-(o.G[0]-o.M[0])]);
+  for(const sg of[1,-1]){const b=[];for(let t=0;t<=1.001;t+=.1){const q=add(lerp(o.M,o.G,t),mul(n,1.2));A.push([sg*q[0],q[1]]);b.push([sg*q[0],q[1]]);}sh.push(b);
+    for(let i=0;i<24;i++){const a=i*15*D,q=[sg*(o.HC[0]+3.2*Math.cos(a)),o.HC[1]+3.2*Math.sin(a)];q.arm=1;A.push(q);}}
+  return{A,o,pl,sh};
+}
+function widths(H,yc){let f=0,b=0;for(let i=0;i<H.length;i++){const a=H[i],c=H[(i+1)%H.length];if(a.arm&&c.arm)continue;const l=Math.hypot(c[0]-a[0],c[1]-a[1]);(a[1]+c[1])/2>=yc?f+=l:b+=l;}return{f,b};}
+const xv=document.getElementById('xv'), xVB=[-40,-22,69,38]; setVB(xv,xVB);
+const EASE=4;
+function drawX(){
+  const p=+document.getElementById('pro2').value, v=document.querySelector('input[name=plate]:checked').value;
+  const R=proxy(0,v), Hr=hull(R.A), W0=widths(Hr,R.o.HC[1]);
+  const C=proxy(p,v), H=hull(C.A), yc=C.o.HC[1], W=widths(H,yc);
+  const sF=W0.f+EASE-W.f, sB=W0.b+EASE-W.b;
+  // resample hull
+  const smp=[];for(let i=0;i<H.length;i++){const a=H[i],c=H[(i+1)%H.length],cls=a.arm&&c.arm?'a':((a[1]+c[1])/2>=yc?'f':'b');const L=Math.hypot(c[0]-a[0],c[1]-a[1]),k=Math.max(1,Math.ceil(L/.4));for(let j=0;j<k;j++)smp.push({p:lerp(a,c,j/k),cls});}
+  const N=smp.length, len={f:0,b:0,a:0}, pos={f:0,b:0,a:0};
+  smp.forEach(q=>len[q.cls]++);
+  const base={a:.5,f:.3+Math.max(0,sF)/Math.PI,b:.3+Math.max(0,sB)/Math.PI};
+  const amp={a:0,f:Math.min(.7,Math.max(0,sF-4.5)*.2),b:Math.min(.7,Math.max(0,sB-4.5)*.2)};
+  let off=smp.map(q=>base[q.cls]);
+  for(let r=0;r<3;r++)off=off.map((_,i)=>{let t=0;for(let j=-4;j<=4;j++)t+=off[(i+j+N)%N];return t/9;});
+  const out=smp.map((q,i)=>{const pr=smp[(i-1+N)%N].p,nx=smp[(i+1)%N].p,tg=unit(sub(nx,pr));let nn=[tg[1],-tg[0]];if((q.p[0]*nn[0]+(q.p[1]-4)*nn[1])<0)nn=mul(nn,-1);
+    const k=pos[q.cls]++, w=amp[q.cls]*Math.sin(Math.PI*k/len[q.cls])*Math.sin(2*Math.PI*k/8);return add(q.p,mul(nn,off[i]+w));});
+  const X=q=>[q[0],-q[1]];
+  const paths={a:'',f:'',b:''};
+  for(let i=0;i<N;i++){const c=smp[i].cls;paths[c]+=`M${pt(X(out[i]))}L${pt(X(out[(i+1)%N]))}`;}
+  const tens={f:sF<0,b:sB<0};
+  let s=grid('g6',xVB);
+  s+=`<ellipse class="px" cx="0" cy="-4" rx="11.6" ry="8.4"/>`;
+  if(C.pl.length){const bk=[];for(let x=11;x>=-11;x-=.5)bk.push([x,ribF(x)]);s+=`<path class="px" d="M${C.pl.map(q=>pt(X(q))).join('L')}L${bk.map(q=>pt(X(q))).join('L')}Z"/>`;}
+  C.sh.forEach(b=>s+=`<path class="pxl" d="M${b.map(q=>pt(X(q))).join('L')}"/>`);
+  [1,-1].forEach(sg=>s+=`<circle class="px" cx="${f2(sg*C.o.HC[0])}" cy="${f2(-C.o.HC[1])}" r="3.2"/>`);
+  s+=`<path class="spn" d="M0 2.6L0 6.5"/><path class="spi" d="M0 2.6L0 6.5"/><circle class="bn" cx="0" cy="1" r="1.9"/>`;
+  s+=`<path class="clo" d="${paths.a}"/><path class="${tens.f?'tn':'clo'}" d="${paths.f}"/><path class="${tens.b?'tn':'clo'}" d="${paths.b}"/>`;
+  const seams=[];for(let i=0;i<N;i++){const a=smp[i].cls,b=smp[(i+1)%N].cls;if(a!==b){seams.push(out[i]);s+=`<circle class="sd" cx="${f2(out[i][0])}" cy="${f2(-out[i][1])}" r=".45"/>`;}}
+  const sm=seams.filter(q=>q[0]>0).sort((a,b)=>a[1]-b[1])[0]||[0,0];
+  const lx=-27;
+  s+=lab('胸郭',lx,-1,'end',[-9,-2.6])+lab('腕のカプセル',lx,-6,'end',[-C.o.HC[0]-3.2,-C.o.HC[1]])+lab('肩甲骨の板',lx,7,'end',X(C.sh[1][3]));
+  if(C.pl.length)s+=lab(v==='fem'?'胸のプレート':'胸の板',lx,-13,'end',X([-5,C.pl[Math.floor(C.pl.length*.27)][1]]));
+  s+=lab('布',21,-15,'start',X(out[Math.floor(N*.15)]))+lab('袖ぐりの縫い目',14,12,'start',X(sm));
+  s+=txt('前',-38.5,-19.5,'start','lb')+txt('後',-38.5,14.5,'start','lb');
+  xv.innerHTML=s;
+  const fmt=x=>x>=0?'余り '+x.toFixed(1)+'cm':'不足 '+(-x).toFixed(1)+'cm（張る）';
+  document.getElementById('pro2O').textContent=p>0?'前へ '+p+'°':p<0?'後へ '+(-p)+'°':'中間';
+  document.getElementById('bkO').textContent=fmt(sB);document.getElementById('ftO').textContent=fmt(sF);
+}
+document.getElementById('pro2').addEventListener('input',drawX);
+document.querySelectorAll('input[name=plate]').forEach(r=>r.addEventListener('change',drawX)); drawX();
+
+/* ---------- 図5c 腕を上げたときの脇 ---------- */
+const av=document.getElementById('av'), aVB=[-31,-21,66,72]; setVB(av,aVB);
+const U0=[15.6,17.5];
+function shirtSide(abd,hcY){
+  const {S}=scapPose(abd), HC0=S0.HC, dir=[Math.sin(abd*D),Math.cos(abd*D)], n=rot(dir,Math.PI/2);
+  const SPg=add(S.SP,[.6,-.4]), U=add(S.HC,rot(sub(U0,HC0),-.55*abd*D));
+  const rise=Math.max(0,U0[1]-U[1])*.6, Hs=[16.6,46-rise], Hc=[0,hcY??46-rise*.3];
+  const top=add(add(S.HC,mul(dir,20)),mul(n,-4.8)), bot=add(add(S.HC,mul(dir,20)),mul(n,4.5));
+  const dl=add(add(S.HC,mul(n,-3.2)),mul(dir,2));
+  const bd=`M0 8.2Q5.8 7.8 6.6 1.2L${pt(SPg)}Q${pt(add(S.HC,mul(n,1.5)))} ${pt(U)}Q${pt([16.8,(U[1]+Hs[1])/2])} ${pt(Hs)}Q8 ${f2(Hc[1]+.6)} ${pt(Hc)}`;
+  let s=`<path class="clf" style="stroke:none" d="${bd}Z"/><path class="clo" style="stroke-width:.25" d="${bd}"/>`;
+  // folds on body
+  const kd=Math.max(0,(abd-50)/130);
+  for(let i=0;i<3;i++){const a=add(U,[-.6-i*.4,1+i*1.2]),b=[9-i*2.5,24+i*5];s+=`<path class="fd" style="opacity:${f2(kd)}" d="M${pt(a)}Q${pt(lerp(a,b,.5).map((v,j)=>v+(j?-1.2:1)))} ${pt(b)}"/>`;}
+  s+=`<path class="clf" d="M${pt(SPg)}Q${pt(dl)} ${pt(top)}L${pt(bot)}L${pt(U)}Q${pt(add(S.HC,mul(n,1.5)))} ${pt(SPg)}Z"/>`;
+  const ks=Math.max(0,(45-abd)/45);
+  for(let i=0;i<3;i++){const a=add(U,add(mul(dir,1.5+i*2.2),mul(n,-.4))),b=add(a,add(mul(n,-3.2+i*.6),mul(dir,1.2)));s+=`<path class="fd" style="opacity:${f2(ks)}" d="M${pt(a)}Q${pt(add(lerp(a,b,.5),mul(dir,1.1)))} ${pt(b)}"/>`;}
+  s+=`<path class="rdd" d="M${pt(SPg)}Q${pt(add(S.HC,mul(n,1.5)))} ${pt(U)}"/><path class="rdl" d="M6.6 1.2L${pt(SPg)}"/>`;
+  s+=`<circle class="rp" cx="6.6" cy="1.2" r=".5"/><circle class="rp" cx="${f2(SPg[0])}" cy="${f2(SPg[1])}" r=".5"/><circle class="sd" cx="${f2(U[0])}" cy="${f2(U[1])}" r=".45"/>`;
+  return{s,SPg,U,Hs,top,bot,rise,sp:S.SP};
+}
+function drawA(){
+  const abd=+document.getElementById('abd2').value, R=shirtSide(abd), L=shirtSide(0,46-R.rise*.3);
+  let s=grid('g7',aVB)+`<g style="opacity:.18"><g id="aC">${cageR()}</g><use href="#aC" transform="scale(-1 1)"/></g>`;
+  s+=`<g transform="scale(-1 1)">${L.s}</g>`+R.s+`<circle class="rp" cx="0" cy="8.2" r=".5"/>`;
+  s+=lab('肩線＝ピン',-21,-4,'end',[-12,2.3])+lab('袖ぐりの縫い目',-21,10,'end',[-17.3,11])+lab('脇線',-21,30,'end',[-16.6,30])+lab('袖',-21,22,'end',[-15,24]);
+  s+=lab('裾',-21,44,'end',[-8,45.6]);
+  av.innerHTML=s;
+  document.getElementById('abd2O').textContent=abd+'°';
+  document.getElementById('spO').textContent=(S0.SP[1]-R.sp[1]).toFixed(1)+'cm';
+  document.getElementById('hmO').textContent=R.rise.toFixed(1)+'cm';
+}
+document.getElementById('abd2').addEventListener('input',drawA); drawA();
+
+}
+</script>
+</body>
+</html>
