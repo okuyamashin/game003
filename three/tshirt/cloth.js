@@ -48,7 +48,7 @@ export function createCloth(THREE, P, M, G) {
   const wp = o => o.getWorldPosition(v()), wq = o => o.getWorldQuaternion(new THREE.Quaternion());
   // 胴：高さごとの楕円（骨の座標に固定）。a 横半径、b 前後半径、m 筋肉の厚みで太る割合
   const SL = [[84, 16.5, 12.5, -2, 'pelvis', .1], [95, 16, 12.5, -2, 'pelvis', .1], [104, 14, 10, -3.5, 'L3', .1], [113, 14.5, 10.5, -3.5, 'L1', .15],
-    [121, 16, 12, -3.5, 'T10', .1], [129, 16.2, 12.5, -3.5, 'T7', .1], [136, 15, 11.2, -4.6, 'T4', .2], [141, 13, 8.4, -5.8, 'T1', .6], [145.5, 6.6, 6, -5, 'C7', .5], [153, 5.2, 5.2, -3.5, 'C4', 0]];
+    [121, 15.4, 12, -3.5, 'T10', .1], [129, 15.6, 12.5, -3.5, 'T7', .1], [136, 15, 11.2, -4.6, 'T4', .2], [141, 13, 8.4, -5.8, 'T1', .6], [145.5, 6.6, 6, -5, 'C7', .5], [153, 5.2, 5.2, -3.5, 'C4', 0]];
   const bone = n => (n === 'pelvis' ? G.pelvis : G.V[n]);
   let slices, muscle = MUSCLE0;
   function bindSlices() { // 今の姿勢（立ち姿）を基準に骨の局所座標で覚える
@@ -102,7 +102,7 @@ export function createCloth(THREE, P, M, G) {
     for (const sd of [1, -1]) {
       const S = G.side[sd], h = wp(S.hum), e = wp(S.elbow), w = wp(S.hand);
       caps.push([h, h, 4.6 + muscle * .35, boneIx(S.hum)]);   // 肩（三角筋）
-      caps.push([h, e, 3.8 + muscle * .2, boneIx(S.hum)]);    // 上腕
+      caps.push([h, e, 3.6 + muscle * .2, boneIx(S.hum)]);    // 上腕
       caps.push([e, w, 3.2, boneIx(S.elbow)]);                // 前腕
       for (const [a, b] of scapL[sd])                          // 肩甲骨（筋肉の厚み込み）
         caps.push([S.S.localToWorld(a.clone()), S.S.localToWorld(b.clone()), 2.2 + muscle * .25, boneIx(S.S), slices[6]]); // 胴のふくらみ：外へだけ押す
@@ -114,7 +114,9 @@ export function createCloth(THREE, P, M, G) {
   const pins = [];
   for (const sd of ['L', 'R']) {
     const idx = M.pieces.front.edgeIdx['F.A.' + sd];
-    for (const i of idx) pins.push({ p: P_('front', i), x: Math.abs(M.pieces.front.verts[i][0]), s: sd });
+    const xs = idx.map(i => Math.abs(M.pieces.front.verts[i][0])), x0 = Math.min(...xs), x1 = Math.max(...xs);
+    // 首側の6割は骨に固定、肩先側は柔らかいばね（腕を上げると三角筋の上に乗り上げられる）
+    for (const i of idx) { const x = Math.abs(M.pieces.front.verts[i][0]); pins.push({ p: P_('front', i), x, s: sd, soft: (x - x0) / (x1 - x0) > .6 }); }
   }
   const pinPos = (pn, out) => {
     const snp = wp(G.pins[pn.s === 'L' ? 'SNPl' : 'SNPr']), sp = wp(G.pins[pn.s === 'L' ? 'SPl' : 'SPr']);
@@ -167,7 +169,7 @@ export function createCloth(THREE, P, M, G) {
     }
     for (let p = 0; p < N; p++) for (let c = 0; c < 3; c++) pos[3 * p + c] /= cnt[p];
     prev.set(pos);
-    inv.fill(1); for (const pn of pins) inv[pn.p] = 0;
+    inv.fill(1); for (const pn of pins) if (!pn.soft) inv[pn.p] = 0;
     saveM();
   }
 
@@ -224,6 +226,42 @@ export function createCloth(THREE, P, M, G) {
     }
   }
   const pinT = pins.map(() => v());
+  // 布どうしの衝突：となり合わない点どうしを THICK より近づけない（空間ハッシュ）。
+  // 点の間隔は約2cmなので、三角形の真ん中（頂点から約1.15cm）を別の層の点がすり抜けないよう、厚みをそれより大きくとる。
+  const THICK = 1.8, CELL = THICK, cellOf = new Int32Array(N), order = new Int32Array(N);
+  const nbr = new Set(); for (const e of edges.values()) nbr.add(e.a * N + e.b);
+  for (let i = 0; i < BD.length; i += 3) { const a = BD[i], b = BD[i + 1]; nbr.add(Math.min(a, b) * N + Math.max(a, b)); }
+  const HS = 4096, head = new Int32Array(HS), next = new Int32Array(N);
+  const hk = (i, j, k) => (((i * 73856093) ^ (j * 19349663) ^ (k * 83492791)) >>> 0) % HS;
+  let selfHits = 0;
+  function selfCollide(fric) {
+    head.fill(-1);
+    for (let p = 0; p < N; p++) { const h = hk(Math.floor(pos[3 * p] / CELL), Math.floor(pos[3 * p + 1] / CELL), Math.floor(pos[3 * p + 2] / CELL)); next[p] = head[h]; head[h] = p; }
+    const D2 = THICK * THICK; let hits = 0;
+    for (let p = 0; p < N; p++) {
+      const j = 3 * p, ci = Math.floor(pos[j] / CELL), cj = Math.floor(pos[j + 1] / CELL), ck = Math.floor(pos[j + 2] / CELL);
+      for (let di = -1; di <= 1; di++) for (let dj = -1; dj <= 1; dj++) for (let dk = -1; dk <= 1; dk++) {
+        for (let q = head[hk(ci + di, cj + dj, ck + dk)]; q >= 0; q = next[q]) {
+          if (q <= p) continue;
+          const k = 3 * q, dx = pos[k] - pos[j], dy = pos[k + 1] - pos[j + 1], dz = pos[k + 2] - pos[j + 2], d2 = dx * dx + dy * dy + dz * dz;
+          if (d2 >= D2 || nbr.has(p * N + q)) continue;
+          const wa = inv[p], wb = inv[q], w = wa + wb; if (!w) continue;
+          const d = Math.sqrt(d2) || 1e-6, f = (THICK - d) / (d * w);
+          pos[j] -= dx * f * wa; pos[j + 1] -= dy * f * wa; pos[j + 2] -= dz * f * wa;
+          pos[k] += dx * f * wb; pos[k + 1] += dy * f * wb; pos[k + 2] += dz * f * wb;
+          if (fric) { // 布どうしの摩擦：二点の相対的な動きを少し消す
+            for (let c = 0; c < 3; c++) { const va = pos[j + c] - prev[j + c], vb = pos[k + c] - prev[k + c], m = (va * wa + vb * wb) / w;
+              prev[j + c] += (va - m) * fric * (wa > 0); prev[k + c] += (vb - m) * fric * (wb > 0); }
+          }
+          hits++;
+        }
+      }
+    }
+    selfHits = hits;
+  }
+  function softPins() {
+    pins.forEach((pn, i) => { if (!pn.soft) return; const j = 3 * pn.p, q = pinT[i]; pos[j] += (q.x - pos[j]) * .2; pos[j + 1] += (q.y - pos[j + 1]) * .2; pos[j + 2] += (q.z - pos[j + 2]) * .2; });
+  }
   function tether() {
     for (let p = 0; p < N; p++) {
       const k = geo_p[p]; if (k < 0 || !inv[p]) continue;
@@ -231,7 +269,7 @@ export function createCloth(THREE, P, M, G) {
       if (L > R) { const f = R / L; pos[j] = q.x + dx * f; pos[j + 1] = q.y + dy * f; pos[j + 2] = q.z + dz * f; }
     }
   }
-  function step(dt, it = 12, g = 981) {
+  function step(dt, it = 7, g = 981) {
     updateProxies();
     pins.forEach((pn, i) => pinPos(pn, pinT[i]));
     boneDelta();
@@ -249,11 +287,12 @@ export function createCloth(THREE, P, M, G) {
       }
       for (let c = 0; c < 3; c++) { const i = 3 * p + c, vel = (pos[i] - prev[i]) * damp; prev[i] = pos[i]; pos[i] += vel + (c === 1 ? gy : 0); }
     }
-    pins.forEach((pn, i) => { const j = 3 * pn.p; prev[j] = pos[j]; prev[j + 1] = pos[j + 1]; prev[j + 2] = pos[j + 2]; pos[j] = pinT[i].x; pos[j + 1] = pinT[i].y; pos[j + 2] = pinT[i].z; });
+    pins.forEach((pn, i) => { if (pn.soft) return; const j = 3 * pn.p; prev[j] = pos[j]; prev[j + 1] = pos[j + 1]; prev[j + 2] = pos[j + 2]; pos[j] = pinT[i].x; pos[j + 1] = pinT[i].y; pos[j + 2] = pinT[i].z; });
     for (let k = 0; k < it; k++) {
-      solve(ST, 1); solve(BD, .12); tether();
-      if (k === (it >> 1)) collide(0);
+      solve(ST, 1); solve(BD, .12); tether(); softPins();
+      if (k === (it >> 1)) { collide(0); selfCollide(0); }
     }
+    selfCollide(.3);
     collide(.25);
   }
   function measure() { // いちばん伸びている辺（%）
@@ -271,7 +310,7 @@ export function createCloth(THREE, P, M, G) {
 
   return {
     N, tris: tris.length, geo, pos, seamLines, openLines, pins, slices: () => slices, caps,
-    bindSlices, initShape, step, measure, updateProxies,
+    bindSlices, initShape, step, measure, updateProxies, get selfHits() { return selfHits; },
     setMuscle(t) { muscle = t; }, get muscle() { return muscle; },
   };
 }

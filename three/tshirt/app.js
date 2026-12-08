@@ -142,7 +142,7 @@ $('copy').onclick = async () => {
 /* ---------- 体の姿勢（着せて動かす） ---------- */
 const BSPEC = [['muscle', '筋肉の厚み（首の付け根から肩）', 0, 6, .5, 'cm'], ['elev', '腕を上げる', 0, 170, 1, '°'], ['plane', '腕の向き（横 0 / 前 90）', -30, 110, 1, '°'],
   ['prot', '胸を張る ⇄ 肩を前へ', -12, 20, 1, '°'], ['flex', '後屈 ⇄ 前屈', -40, 80, 1, '%'], ['twist', '右へひねる ⇄ 左へひねる', -100, 100, 1, '%']];
-const B0 = { muscle: 3, elev: 14, plane: 0, prot: 0, flex: 0, twist: 0 };
+const B0 = { muscle: 3, elev: 20, plane: 0, prot: 0, flex: 0, twist: 0 };
 let BS = { ...B0 }, anim = null, t0 = 0;
 const binp = {};
 for (const [k, label, min, max, step, unit] of BSPEC) {
@@ -154,7 +154,7 @@ for (const [k, label, min, max, step, unit] of BSPEC) {
 const syncB = () => { for (const [k, , , , , u] of BSPEC) { binp[k].value = BS[k]; $('b_' + k + 'O').textContent = (Math.round(BS[k] * 10) / 10) + u; } };
 syncB();
 const ANIM = {
-  arms: t => ({ elev: 14 + 136 * (.5 - .5 * Math.cos(t * Math.PI * 2 / 5)) }),
+  arms: t => ({ elev: 20 + 130 * (.5 - .5 * Math.cos(t * Math.PI * 2 / 5)) }),
   twist: t => ({ twist: 85 * Math.sin(t * Math.PI * 2 / 4) }),
   bow: t => ({ flex: 70 * (.5 - .5 * Math.cos(t * Math.PI * 2 / 5)) }),
   prot: t => ({ prot: 4 + 15 * Math.sin(t * Math.PI * 2 / 3) }),
@@ -211,8 +211,13 @@ async function init3D_() {
         const c0 = performance.now();
         if (three.preroll) prerollTick(); else {
           if (anim) { Object.assign(BS, B0, { muscle: BS.muscle }, ANIM[anim]((now - t0) / 1000)); syncB(); }
-          G.pose(bodyParams(BS)); G.root.updateMatrixWorld(true);
-          three.cloth.setMuscle(BS.muscle); three.cloth.step(1 / 60);
+          three.cloth.setMuscle(BS.muscle);
+          const B1 = three.lastBS || BS;
+          for (let k = 1; k <= SUB; k++) { // 1コマを2つに分け、姿勢も途中を補間する（布が布を突き抜けにくい）
+            const st = {}; for (const key in BS) st[key] = B1[key] + (BS[key] - B1[key]) * k / SUB;
+            G.pose(bodyParams(st)); G.root.updateMatrixWorld(true); three.cloth.step(1 / 60 / SUB);
+          }
+          three.lastBS = { ...BS };
         }
         drawCloth();
         msAvg = msAvg * .9 + (performance.now() - c0) * .1;
@@ -239,15 +244,15 @@ $('showBone').onchange = () => applyMode();
 $('showProxy').onchange = () => { if (three && three.proxyG) three.proxyG.visible = $('showProxy').checked; };
 $('resew').onclick = () => { if (three) sew(); };
 
-/* 縫って垂らす：腕を40°上げた姿で縫い、腕を下ろしながら落ち着かせる */
-const PRE = 300;
+/* 縫って垂らす：腕を75°上げた姿で縫い、腕を下ろしながら落ち着かせる */
+const PRE = 300, SEW_ELEV = 75, SUB = 2; // 腕を75°上げた姿で縫う（袖と身頃が重ならない）
 function sew() {
   const { THREE, G, clothG, createCloth } = three;
   for (const o of [...clothG.children]) { clothG.remove(o); o.traverse(x => x.geometry?.dispose()); }
   G.pose(bodyParams({ ...B0, muscle: BS.muscle })); G.root.updateMatrixWorld(true);
   const C = createCloth(THREE, P, M, G); C.setMuscle(BS.muscle); C.bindSlices();
-  G.pose(bodyParams({ ...B0, elev: 40 })); G.root.updateMatrixWorld(true); C.updateProxies(); C.initShape();
-  three.cloth = C; three.preroll = { i: 0 }; anim = null;
+  G.pose(bodyParams({ ...B0, elev: SEW_ELEV })); G.root.updateMatrixWorld(true); C.updateProxies(); C.initShape();
+  three.cloth = C; three.preroll = { i: 0 }; three.lastBS = null; anim = null;
   const mat = new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: .85, metalness: 0, flatShading: false });
   three.clothMesh = new THREE.Mesh(C.geo, mat); clothG.add(three.clothMesh);
   const segN = C.seamLines.reduce((a, s) => a + s.ids.length - 1, 0) + C.openLines.reduce((a, s) => a + s.ids.length - 1, 0);
@@ -267,8 +272,9 @@ function styleCloth() {
 function prerollTick() {
   const { G, cloth } = three, pr = three.preroll;
   for (let k = 0; k < 25 && pr.i < PRE; k++, pr.i++) {
-    const u = Math.min(1, Math.max(0, (pr.i - 120) / 140)), e = 40 + (BS.elev - 40) * (u * u * (3 - 2 * u));
-    G.pose(bodyParams({ ...B0, elev: e })); G.root.updateMatrixWorld(true); cloth.step(1 / 60);
+    const u = Math.min(1, Math.max(0, (pr.i - 120) / 140)), e = SEW_ELEV + (BS.elev - SEW_ELEV) * (u * u * (3 - 2 * u));
+    G.pose(bodyParams({ ...B0, elev: e })); G.root.updateMatrixWorld(true);
+    for (let k = 0; k < SUB; k++) cloth.step(1 / 60 / SUB);
   }
   $('read').innerHTML = `<span>布を縫って垂らしています… ${Math.round(pr.i / PRE * 100)}%</span>`;
   if (pr.i >= PRE) three.preroll = null;
@@ -294,7 +300,7 @@ function drawProxy() {
 }
 function clothRead(ms) {
   const c = three.cloth; if (three.preroll) return;
-  $('read').innerHTML = `<span>粒子 ${c.N}・三角形 ${c.tris}</span><span>いちばん伸びた所 ${f1(c.measure())}%</span><span>計算 ${f1(ms)} ms／コマ</span>`;
+  $('read').innerHTML = `<span>粒子 ${c.N}・三角形 ${c.tris}</span><span>いちばん伸びた所 ${f1(c.measure())}%</span><span>布どうしの接触 ${c.selfHits}</span><span>計算 ${f1(ms)} ms／コマ</span>`;
 }
 let resewT = 0;
 const resewSoon = () => { if (three && three.cloth) { clearTimeout(resewT); resewT = setTimeout(() => { if (mode === 'cloth') sew(); else three.cloth = null; }, 350); } };
