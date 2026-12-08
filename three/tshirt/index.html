@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tシャツの型紙</title>
-<meta name="claude:search" content="半袖Tシャツの型紙を寸法から引くページ。前身頃・後身頃・袖2枚を平面で表示し、肩線・脇線・袖ぐり・袖下の縫い合わせを記号と色で対応させ、布の計算点の三角形の網目も作る。全身の骨格のまわりに型紙を仮に並べ、縫い糸と骨の吊り点へのピンを3Dで見られる。寸法を変えると型紙が引き直され、縫い目の長さと縫ったあとの形を検算する。">
+<meta name="claude:search" content="半袖Tシャツの型紙を寸法から引くページ。前身頃・後身頃・袖2枚を平面で表示し、肩線・脇線・袖ぐり・袖下の縫い合わせを記号と色で対応させ、布の計算点の三角形の網目も作る。全身の骨格のまわりに型紙を仮に並べ、縫い糸と骨の吊り点へのピンを3Dで見られる。縫い合わせて肩線を骨に留め、布の計算（PBD）で垂らし、腕を上げる・ひねる・前かがみで服が動く。寸法を変えると型紙が引き直され、縫い目の長さと縫ったあとの形を検算する。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
@@ -87,17 +87,27 @@ aside{border-left:0;border-top:1px solid var(--line);overflow:visible}
 <div class="app">
 <header>
 <h1>Tシャツの型紙</h1>
-<p>寸法から平らな型紙を引き、縫い合わせる辺どうしの点を一対一に対応させました。同じ記号・同じ色の辺を縫います。3Dでは型紙を骨格のまわりに並べ、縫い糸と骨へのピンを見せます（まだ縫って垂らしてはいません）。</p>
+<p>寸法から平らな型紙を引き、縫い合わせる辺どうしの点を一対一に対応させました。同じ記号・同じ色の辺を縫います。「縫って着せる」では縫い目で点をつなぎ、肩線だけを骨に留めて、布として垂らします。</p>
 </header>
 <div class="stage" id="stage">
 <div class="views" role="group" aria-label="表示">
-<button data-p="flat" aria-pressed="true">型紙（平面）</button><button data-p="solid">骨格のまわりに並べる（3D）</button>
+<button data-p="flat" aria-pressed="true">型紙（平面）</button><button data-p="solid">骨格のまわりに並べる</button><button data-p="cloth">縫って着せる（布）</button>
 </div>
+<div class="views" id="camv" role="group" aria-label="視点" hidden style="top:58px"><button data-v="frontq" aria-pressed="true">斜め前</button><button data-v="front">正面</button><button data-v="side">側面</button><button data-v="back">背面</button><button data-v="top">上</button></div>
 <div class="pane" id="flat"><svg id="pv" role="img" aria-label="Tシャツの型紙。前身頃、後身頃、左袖、右袖。縫い合わせる辺に A から D の記号。"></svg></div>
 <div class="pane" id="solid" hidden><div class="load" id="load">3Dを読み込み中…</div></div>
 <div class="read" id="read"></div>
 </div>
 <aside>
+<section id="bodyCtl" hidden>
+<h2>着せて動かす</h2>
+<div id="bctls"></div>
+<div id="anims" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px"><button data-a="arms">腕を上げ下げ</button><button data-a="twist">体をひねる</button><button data-a="bow">前かがみ</button><button data-a="prot">肩を前へ・胸を張る</button><button data-a="">止める</button></div>
+<button id="resew" style="margin-top:8px">縫い直す（最初から垂らす）</button>
+<label class="chk"><input type="checkbox" id="showBone" checked>骨格を表示</label>
+<label class="chk"><input type="checkbox" id="showProxy">当たり形状を表示（布がぶつかる面）</label>
+<p class="note">肩線（縫い目 A）だけを骨に留め、残りは重さで垂れます。筋肉の厚みを増やすと、頸側点の側の肩線が持ち上がり、胴・肩・腕の当たり形状も太ります。肩先点は骨（肩峰）なので動きません。</p>
+</section>
 <h2>寸法（cm）</h2>
 <div id="ctls"></div>
 <button id="reset" style="margin-top:10px">最初の寸法に戻す</button>

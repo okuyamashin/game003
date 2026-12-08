@@ -32,7 +32,7 @@ function update() {
   for (const k in inputs) { inputs[k].value = S[k]; $('c_' + k + 'O').textContent = (k === 'chest' ? S[k] + '（できあがり ' + (S.chest + S.ease) + '）' : S[k]); }
   try { localStorage.setItem('tshirt-pattern', JSON.stringify(S)); } catch (e) {}
   P = draft(S); M = mesh(P);
-  tables(); drawFlat(); if (three) build3D();
+  tables(); drawFlat(); if (three) { build3D(); resewSoon(); }
   $('json').textContent = JSON.stringify(toJSON(P), null, 1);
 }
 
@@ -124,11 +124,13 @@ function drawFlat() {
 const centroid = p => [p.reduce((a, q) => a + q[0], 0) / p.length, p.reduce((a, q) => a + q[1], 0) / p.length];
 
 /* ---------- 表示切替 ---------- */
-let three = null;
+let three = null, mode = 'flat';
 document.querySelectorAll('.views button').forEach(b => b.onclick = () => {
+  mode = b.dataset.p;
   document.querySelectorAll('.views button').forEach(x => x.setAttribute('aria-pressed', x === b));
-  $('flat').hidden = b.dataset.p !== 'flat'; $('solid').hidden = b.dataset.p !== 'solid';
-  if (b.dataset.p === 'solid') init3D();
+  $('flat').hidden = mode !== 'flat'; $('solid').hidden = mode === 'flat'; $('bodyCtl').hidden = mode !== 'cloth';
+  if (mode !== 'flat') init3D().then(() => applyMode());
+  else { tables(); $('camv').hidden = true; }
 });
 $('showMesh').onchange = () => { drawFlat(); if (three) build3D(); };
 $('showThread').onchange = $('showPin').onchange = () => { if (three) build3D(); };
@@ -137,52 +139,165 @@ $('copy').onclick = async () => {
   catch (e) { $('copyO').textContent = 'コピーできませんでした。下の「JSON を見る」から選んでください'; }
 };
 
+/* ---------- 体の姿勢（着せて動かす） ---------- */
+const BSPEC = [['muscle', '筋肉の厚み（首の付け根から肩）', 0, 6, .5, 'cm'], ['elev', '腕を上げる', 0, 170, 1, '°'], ['plane', '腕の向き（横 0 / 前 90）', -30, 110, 1, '°'],
+  ['prot', '胸を張る ⇄ 肩を前へ', -12, 20, 1, '°'], ['flex', '後屈 ⇄ 前屈', -40, 80, 1, '%'], ['twist', '右へひねる ⇄ 左へひねる', -100, 100, 1, '%']];
+const B0 = { muscle: 3, elev: 14, plane: 0, prot: 0, flex: 0, twist: 0 };
+let BS = { ...B0 }, anim = null, t0 = 0;
+const binp = {};
+for (const [k, label, min, max, step, unit] of BSPEC) {
+  const d = document.createElement('div'); d.className = 'ctl';
+  d.innerHTML = `<label for="b_${k}">${label}</label><output id="b_${k}O"></output><input type="range" id="b_${k}" min="${min}" max="${max}" step="${step}">`;
+  $('bctls').appendChild(d); binp[k] = d.querySelector('input');
+  binp[k].addEventListener('input', () => { if (k !== 'muscle') anim = null; BS[k] = +binp[k].value; syncB(); });
+}
+const syncB = () => { for (const [k, , , , , u] of BSPEC) { binp[k].value = BS[k]; $('b_' + k + 'O').textContent = (Math.round(BS[k] * 10) / 10) + u; } };
+syncB();
+const ANIM = {
+  arms: t => ({ elev: 14 + 136 * (.5 - .5 * Math.cos(t * Math.PI * 2 / 5)) }),
+  twist: t => ({ twist: 85 * Math.sin(t * Math.PI * 2 / 4) }),
+  bow: t => ({ flex: 70 * (.5 - .5 * Math.cos(t * Math.PI * 2 / 5)) }),
+  prot: t => ({ prot: 4 + 15 * Math.sin(t * Math.PI * 2 / 3) }),
+};
+document.querySelectorAll('#anims button').forEach(b => b.onclick = () => { anim = b.dataset.a || null; t0 = performance.now(); if (!anim) { Object.assign(BS, { elev: B0.elev, plane: 0, prot: 0, flex: 0, twist: 0 }); syncB(); } });
+function bodyParams(st) {
+  const A = { elev: st.elev, plane: st.plane, rot: 0, elbow: 12, pron: 0, wflex: 0, wdev: 0, grip: .25, index: .2, thumb: .3, order: 'tip' };
+  return { px: 0, py: 91.5, pz: 0, pyaw: 0, ptilt: 0, pobl: 0, lumb: 0, stance: 0, width: 19, heelL: 0, heelR: 0, yawL: 7, yawR: -7,
+    flex: st.flex / 100, bend: 0, twist: st.twist / 100, nod: 0, turn: 0, jaw: 0, shrug: 0, prot: st.prot, R: { ...A }, L: { ...A },
+    footL: { x: 9.5, z: 13.8, yaw: 7, heel: 0 }, footR: { x: -9.5, z: 13.8, yaw: -7, heel: 0 } };
+}
+
 /* ---------- 3D ---------- */
-async function init3D() {
-  if (three) return;
-  three = 'loading';
+let initP = null;
+function init3D() { return initP || (initP = init3D_()); }
+async function init3D_() {
   try {
     const THREE = await import('three');
     const { OrbitControls } = await import('three/addons/controls/OrbitControls.js');
     const { CSS2DRenderer, CSS2DObject } = await import('three/addons/renderers/CSS2DRenderer.js');
     const { buildBody } = await import('body');
+    const { createCloth } = await import('./cloth.js');
     const stage = $('solid');
     const renderer = new THREE.WebGLRenderer({ antialias: true }); renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
     stage.prepend(renderer.domElement);
     const labR = new CSS2DRenderer(); labR.domElement.style.cssText = 'position:absolute;inset:0;pointer-events:none'; stage.appendChild(labR.domElement);
     const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(32, 1, 1, 3000);
     const ctl = new OrbitControls(cam, renderer.domElement); ctl.enableDamping = true;
-    scene.add(new THREE.HemisphereLight(0xffffff, 0x8c8577, 1.6));
-    const sun = new THREE.DirectionalLight(0xffffff, 1.7); sun.position.set(80, 260, 160); scene.add(sun);
-    const bk = new THREE.DirectionalLight(0xffffff, .9); bk.position.set(-100, 180, -200); scene.add(bk);
-    const G = buildBody(); scene.add(G.root);
-    const ARM0 = { elev: 4, plane: 0, rot: 0, elbow: 12, pron: 0, wflex: 0, wdev: 0, grip: .25, index: .2, thumb: .3, order: 'tip' };
-    G.pose({ px: 0, py: 91.5, pz: 0, pyaw: 0, ptilt: 0, pobl: 0, lumb: 0, stance: 0, width: 19, heelL: 0, heelR: 0, yawL: 7, yawR: -7,
-      flex: 0, bend: 0, twist: 0, nod: 0, turn: 0, jaw: 0, shrug: 0, prot: 0, R: { ...ARM0 }, L: { ...ARM0 },
-      footL: { x: 9.5, z: 13.8, yaw: 7, heel: 0 }, footR: { x: -9.5, z: 13.8, yaw: -7, heel: 0 } });
-    G.root.updateMatrixWorld(true);
-    const garment = new THREE.Group(); scene.add(garment);
+    scene.add(new THREE.HemisphereLight(0xffffff, 0x8c8577, 1.5));
+    const sun = new THREE.DirectionalLight(0xffffff, 1.8); sun.position.set(80, 260, 160); scene.add(sun);
+    const bk = new THREE.DirectionalLight(0xffffff, .8); bk.position.set(-100, 180, -200); scene.add(bk);
+    const G = buildBody(); scene.add(G.root); G.pose(bodyParams(B0)); G.root.updateMatrixWorld(true);
+    const garment = new THREE.Group(), clothG = new THREE.Group(); scene.add(garment, clothG);
     let grid;
+    three = { THREE, CSS2DObject, scene, garment, clothG, G, createCloth };
     const theme = () => {
       scene.background = new THREE.Color(getComputedStyle(document.body).backgroundColor);
       if (grid) scene.remove(grid);
       const gc = new THREE.Color(getComputedStyle($('load')).color);
       grid = new THREE.GridHelper(200, 40, gc, gc); grid.material.transparent = true; grid.material.opacity = .35; scene.add(grid);
-      if (three && three.G) build3D();
+      build3D(); if (three.cloth) styleCloth();
     };
-    three = { THREE, CSS2DObject, scene, garment, G };
     theme();
     new MutationObserver(theme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
     matchMedia('(prefers-color-scheme: dark)').addEventListener('change', theme);
-    cam.position.set(120, 150, 210); ctl.target.set(0, 115, 0);
-    $('load').style.opacity = 0;
-    build3D();
+    three.view = k => { const [p, t] = CAMV[k]; cam.position.set(...p); ctl.target.set(...t); document.querySelectorAll('#camv button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === k)); };
+    three.view('frontq');
+    $('load').style.opacity = 0; $('load').style.pointerEvents = 'none';
     const resize = () => { const w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false); labR.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix(); };
     new ResizeObserver(resize).observe(stage); resize();
-    const loop = () => { ctl.update(); renderer.render(scene, cam); labR.render(scene, cam); requestAnimationFrame(loop); };
-    loop();
-  } catch (e) { three = null; $('load').textContent = '3Dを表示できませんでした：' + e.message; }
+    let last = performance.now(), msAvg = 0;
+    const loop = now => {
+      if (mode === 'cloth' && three.cloth) {
+        const c0 = performance.now();
+        if (three.preroll) prerollTick(); else {
+          if (anim) { Object.assign(BS, B0, { muscle: BS.muscle }, ANIM[anim]((now - t0) / 1000)); syncB(); }
+          G.pose(bodyParams(BS)); G.root.updateMatrixWorld(true);
+          three.cloth.setMuscle(BS.muscle); three.cloth.step(1 / 60);
+        }
+        drawCloth();
+        msAvg = msAvg * .9 + (performance.now() - c0) * .1;
+        if (now - last > 400) { last = now; clothRead(msAvg); }
+      }
+      ctl.update(); renderer.render(scene, cam); labR.render(scene, cam); requestAnimationFrame(loop);
+    };
+    requestAnimationFrame(loop);
+  } catch (e) { initP = null; three = null; $('load').textContent = '3Dを表示できませんでした：' + e.message; throw e; }
 }
+const CAMV = { frontq: [[120, 150, 210], [0, 115, 0]], front: [[0, 120, 300], [0, 112, 0]], side: [[300, 120, 0], [0, 112, 0]], back: [[0, 125, -300], [0, 112, 0]], top: [[0, 330, 60], [0, 120, 0]] };
+document.querySelectorAll('#camv button').forEach(b => b.onclick = () => three && three.view && three.view(b.dataset.v));
+function applyMode() {
+  $('camv').hidden = mode === 'flat';
+  if (!three) return;
+  const { G } = three;
+  three.garment.visible = mode === 'solid'; three.clothG.visible = mode === 'cloth';
+  three.garment.traverse(o => { if (o.isCSS2DObject) o.visible = mode === 'solid'; });
+  G.root.visible = mode === 'solid' || $('showBone').checked;
+  if (mode === 'solid') { G.pose(bodyParams(B0)); G.root.updateMatrixWorld(true); tables(); }
+  if (mode === 'cloth' && !three.cloth) sew();
+}
+$('showBone').onchange = () => applyMode();
+$('showProxy').onchange = () => { if (three && three.proxyG) three.proxyG.visible = $('showProxy').checked; };
+$('resew').onclick = () => { if (three) sew(); };
+
+/* 縫って垂らす：腕を40°上げた姿で縫い、腕を下ろしながら落ち着かせる */
+const PRE = 300;
+function sew() {
+  const { THREE, G, clothG, createCloth } = three;
+  for (const o of [...clothG.children]) { clothG.remove(o); o.traverse(x => x.geometry?.dispose()); }
+  G.pose(bodyParams({ ...B0, muscle: BS.muscle })); G.root.updateMatrixWorld(true);
+  const C = createCloth(THREE, P, M, G); C.setMuscle(BS.muscle); C.bindSlices();
+  G.pose(bodyParams({ ...B0, elev: 40 })); G.root.updateMatrixWorld(true); C.updateProxies(); C.initShape();
+  three.cloth = C; three.preroll = { i: 0 }; anim = null;
+  const mat = new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: .85, metalness: 0, flatShading: false });
+  three.clothMesh = new THREE.Mesh(C.geo, mat); clothG.add(three.clothMesh);
+  const segN = C.seamLines.reduce((a, s) => a + s.ids.length - 1, 0) + C.openLines.reduce((a, s) => a + s.ids.length - 1, 0);
+  const lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(segN * 6), 3)); lg.setAttribute('color', new THREE.BufferAttribute(new Float32Array(segN * 6), 3));
+  three.lineGeo = lg; three.lines = new THREE.LineSegments(lg, new THREE.LineBasicMaterial({ vertexColors: true })); clothG.add(three.lines);
+  three.proxyG = new THREE.Group(); three.proxyG.visible = $('showProxy').checked; clothG.add(three.proxyG);
+  styleCloth();
+}
+function styleCloth() {
+  const { THREE } = three, col = v => new THREE.Color(css(v));
+  three.clothMesh.material.color = col('--cloth').lerp(new THREE.Color(1, 1, 1), .35);
+  const cs = three.lineGeo.attributes.color.array; let o = 0;
+  for (const s of three.cloth.seamLines) { const c = col(KIND[s.kind][2]); for (let i = 0; i < 2 * (s.ids.length - 1); i++) { cs[o++] = c.r; cs[o++] = c.g; cs[o++] = c.b; } }
+  const ink = col('--ink'); for (const s of three.cloth.openLines) for (let i = 0; i < 2 * (s.ids.length - 1); i++) { cs[o++] = ink.r; cs[o++] = ink.g; cs[o++] = ink.b; }
+  three.lineGeo.attributes.color.needsUpdate = true;
+}
+function prerollTick() {
+  const { G, cloth } = three, pr = three.preroll;
+  for (let k = 0; k < 25 && pr.i < PRE; k++, pr.i++) {
+    const u = Math.min(1, Math.max(0, (pr.i - 120) / 140)), e = 40 + (BS.elev - 40) * (u * u * (3 - 2 * u));
+    G.pose(bodyParams({ ...B0, elev: e })); G.root.updateMatrixWorld(true); cloth.step(1 / 60);
+  }
+  $('read').innerHTML = `<span>布を縫って垂らしています… ${Math.round(pr.i / PRE * 100)}%</span>`;
+  if (pr.i >= PRE) three.preroll = null;
+}
+function drawCloth() {
+  const { cloth } = three, p = cloth.pos, a = three.lineGeo.attributes.position.array; let o = 0;
+  cloth.geo.attributes.position.needsUpdate = true; cloth.geo.computeVertexNormals();
+  for (const s of [...cloth.seamLines, ...cloth.openLines]) for (let i = 0; i + 1 < s.ids.length; i++) for (const id of [s.ids[i], s.ids[i + 1]]) { a[o++] = p[3 * id]; a[o++] = p[3 * id + 1]; a[o++] = p[3 * id + 2]; }
+  three.lineGeo.attributes.position.needsUpdate = true; three.lineGeo.computeBoundingSphere(); cloth.geo.computeBoundingSphere();
+  if ($('showProxy').checked) drawProxy();
+}
+function drawProxy() {
+  const { THREE, cloth, proxyG } = three;
+  for (const o of [...proxyG.children]) { proxyG.remove(o); o.geometry.dispose(); }
+  const m = new THREE.LineBasicMaterial({ color: new THREE.Color(css('--red')), transparent: true, opacity: .6 }), pts = [];
+  for (const s of cloth.slices()) for (let i = 0; i < 32; i++) for (const j of [i, i + 1]) { const f = j / 32 * Math.PI * 2; pts.push(s.C.clone().addScaledVector(s.X, s.A * Math.cos(f)).addScaledVector(s.Z, s.Bb * Math.sin(f))); }
+  for (const [a, b, r] of cloth.caps) {
+    const d = b.clone().sub(a), up = d.lengthSq() > 1e-6 ? d.clone().normalize() : new THREE.Vector3(0, 1, 0);
+    const e1 = new THREE.Vector3(1, 0, 0).cross(up); if (e1.lengthSq() < 1e-3) e1.set(0, 0, 1).cross(up); e1.normalize(); const e2 = up.clone().cross(e1);
+    for (const c of [a, b]) for (let i = 0; i < 20; i++) for (const j of [i, i + 1]) { const f = j / 20 * Math.PI * 2; pts.push(c.clone().addScaledVector(e1, r * Math.cos(f)).addScaledVector(e2, r * Math.sin(f))); }
+  }
+  proxyG.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(pts), m));
+}
+function clothRead(ms) {
+  const c = three.cloth; if (three.preroll) return;
+  $('read').innerHTML = `<span>粒子 ${c.N}・三角形 ${c.tris}</span><span>いちばん伸びた所 ${f1(c.measure())}%</span><span>計算 ${f1(ms)} ms／コマ</span>`;
+}
+let resewT = 0;
+const resewSoon = () => { if (three && three.cloth) { clearTimeout(resewT); resewT = setTimeout(() => { if (mode === 'cloth') sew(); else three.cloth = null; }, 350); } };
 
 function build3D() {
   if (!three || !three.G) return;
@@ -211,7 +326,7 @@ function build3D() {
       garment.add(lw);
     }
     const c = centroid(P.pieces[k].outline), d = document.createElement('div'); d.className = 'lab'; d.textContent = P.pieces[k].name;
-    const o = new CSS2DObject(d); o.position.copy(place[k](c)); garment.add(o);
+    const o = new CSS2DObject(d); o.position.copy(place[k](c)); garment.add(o); o.visible = mode === 'solid';
   }
   if ($('showThread').checked) for (const s of M.seams) {
     const v = [];
