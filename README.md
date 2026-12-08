@@ -21,6 +21,7 @@ game002（一指組手）の延長ではなく、新しく作り直すプロジ�
 | [design/lowerbody/](design/lowerbody/index.html) | 腰から下の設計図（2D）。骨盤・脚・足、腰のハンガー、ズボン・スカート・袴 |
 | [design/arms/](design/arms/index.html) | 腕と手の設計図（2D）。前腕のねじれ、握り・人差し指・親指の3値の手、袖と袖口 |
 | [three/skeleton/](three/skeleton/index.html) | 上半身の幽霊 3D骨格。Three.js による骨格だけのモデル（`skel.js` がリグ本体） |
+| [three/fullbody/](three/fullbody/index.html) | 全身の 3D骨格。上半身の幽霊に頭蓋・下顎・骨盤・脚・足・前腕のねじれ・手を足したもの（`body.js` がリグ本体、`app.js` が操作盤とデモ動作） |
 
 ## 見かた
 
