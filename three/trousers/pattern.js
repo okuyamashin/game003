@@ -95,7 +95,7 @@ function frontPanel(m, g, Y, X) {
 // 後ろパンツ（右後ろの向き：+x が脇、−x が股）。股の深さと脇のウエストの高さは、前と縫い目の長さがそろうように解く。
 function backPanel(m, g, Y, F, X) {
   const H = g.hip.girth + m.easeH, W = g.waist.girth + m.easeW, K = g.knee.girth + m.easeK;
-  const bH = H / 4 + 1, bE = H / 10 + X.b, bK = K / 2 + 1, bM = m.hem / 2 + 1;
+  const bH = H / 4 + 1, bE = H / 8 + X.b, bK = K / 2 + 1, bM = m.hem / 2 + 1;
   const xs = (bH + bE) / 2, xf = -xs, xcb = xf + bE;
   const CBH = [xcb, Y.hip], CBW = [xcb + m.seat, m.backRise];
   const down = [CBH[0] - CBW[0], CBH[1] - CBW[1]], dl = Math.hypot(...down); down[0] /= dl; down[1] /= dl;
@@ -128,7 +128,7 @@ export function draft(input = {}) {
   const g = bodyGirths(m.muscle);
   const Y = { hip: -m.rise * .68, crotch: -m.rise, knee: -(m.waistH - 52), hem: -m.length };
   // わたり：前後の幅（ヒップ＋股の出）が太もも＋ゆとりに足りなければ、股の出を前4：後ろ6で広げる
-  const H = g.hip.girth + m.easeH, short = Math.max(0, g.thigh.girth + m.easeT - (H / 2 + H / 16 + H / 10));
+  const H = g.hip.girth + m.easeH, short = Math.max(0, g.thigh.girth + m.easeT - (H / 2 + H / 16 + H / 8));
   const X = { f: short * .4, b: short * .6, short };
   const F = frontPanel(m, g, Y, X), B = backPanel(m, g, Y, F, X);
 
