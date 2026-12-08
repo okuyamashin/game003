@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>腕と手の設計図</title>
+<meta name="claude:search" content="腕と手（上腕・前腕・手首・指）の骨格を2Dで設計した製図風のページ。側面図で肩と肘と正拳突き、正面図と断面図で前腕のねじれ（回内・回外）、手は握り・人差し指・親指の3つの値と手首で拳・開手・手刀・掌底・一指の形を作る。袖と袖口がどこに掛かり、どう張り、どうねじれるかも示す。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 製図の注記。短く言い切る、落ち着いた解剖の説明。
+   IDEA: 方眼紙に描いた腕と手の製図。朱は皮膚のすぐ下の骨の稜線と当てる面、紫は袖。
+   PICTURE: 側面（肩・肘・突き）、正面と断面（前腕のねじれ）、手（側面と手のひら）。
+   COLOUR and TYPE: 下半身の設計図と同じ。皮膚は淡い肌色を足す。Zen Kaku Gothic New。
+   LAYOUT: 図が先、要点は図の下。図→表→決めたいこと。720px以下は1列。 */
+:root{color-scheme:light dark;
+--bg:light-dark(#fbfbf9,#111518);--ink:light-dark(#1b2126,#e6e9eb);--mute:light-dark(#5b646b,#9aa4ab);
+--bone:light-dark(#efeae0,#252b30);--bone2:light-dark(#e0d9ca,#343c43);--rib:light-dark(#9a9284,#7f888f);
+--clav:light-dark(#2459c4,#7da6ff);--scap:light-dark(#0f7d70,#4fcdb8);--scapf:light-dark(#d3ede7,#173a35);
+--red:light-dark(#d4372c,#ff6e60);--line:light-dark(#e3e0d8,#222a30);--cloth:light-dark(#7a3fc0,#c3a2ff);--clothf:light-dark(rgba(122,63,192,.13),rgba(195,162,255,.15));--panel:light-dark(#ffffff,#161b1f);--skin:light-dark(#f6eee4,#2b2621);--cart:light-dark(#b8700c,#f0b545)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(30px,4.4vw,48px);line-height:1.1;font-weight:900;margin:0 0 14px;text-wrap:balance}
+h2{font-size:clamp(22px,2.6vw,30px);line-height:1.2;font-weight:900;margin:0 0 18px;text-wrap:balance}
+.lede{font-size:17px;max-width:46em;margin:0 0 14px}
+.note{color:var(--mute);font-size:14px;margin:8px 0 0}
+.red{color:var(--red)}
+.bar{background:var(--bg);padding:6px 0}
+@media(min-width:900px){.bar{position:sticky;top:0;z-index:2}}
+.toc{display:flex;gap:8px;flex-wrap:nowrap;padding:4px 0}
+.toc a{flex:none;color:var(--ink);text-decoration:none;border:1px solid var(--line);border-radius:99px;padding:8px 14px;font-size:14px;background:var(--panel)}
+.toc a:focus-visible,.toc a:hover{border-color:var(--red)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(16px,3vw,36px);align-items:start}
+.wide{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:clamp(16px,3vw,36px);align-items:start}
+@media(max-width:820px){.two,.wide{grid-template-columns:minmax(0,1fr)}}
+figure{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px}
+figcaption{font-size:14px;color:var(--mute);margin-top:8px;line-height:1.6}
+figcaption b{color:var(--ink)}
+.dg{width:100%;height:auto;display:block}
+.ctl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;margin-top:8px}
+.ctl label{font-weight:700;font-size:15px}
+.ctl input{grid-column:1/-1;width:100%;height:44px;accent-color:var(--red)}
+.ctl output{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:700}
+.ctls{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0 24px}
+.rd-out{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;margin:6px 0 0;padding:0;list-style:none}
+.rd-out li{white-space:nowrap}.rd-out b{font-variant-numeric:tabular-nums}
+.rd-out .warn{color:var(--red);font-weight:700;white-space:normal}
+.pts{margin:22px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px 28px}
+.pts li{border-top:2px solid var(--ink);padding-top:8px;font-size:15px}
+.pts li b{display:block;margin-bottom:2px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:10px 10px;border-bottom:1px solid var(--line)}
+th{font-size:13px;color:var(--mute);font-weight:700;border-bottom:2px solid var(--ink)}
+td:first-child{font-weight:700}
+td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;margin:12px 0 0}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{display:inline-block;width:22px;height:4px;border-radius:2px}
+.tree{font-size:15px;margin:0;padding:14px 16px;background:var(--panel);border:1px solid var(--line);border-radius:10px}
+.tree p{margin:4px 0}
+.tree .k{color:var(--mute);font-size:13px}
+.seg{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.seg .t{font-size:14px;font-weight:700;margin-right:4px}
+.seg label{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:8px;font-size:14px;cursor:pointer;background:var(--panel)}
+.seg label:has(input:checked){border-color:var(--cloth);box-shadow:inset 0 0 0 1px var(--cloth)}
+.seg input{accent-color:var(--cloth)}
+.scroll{overflow-x:auto}html{scroll-padding-top:130px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font-weight:400}.stack td:empty{display:none}}
+ol.q{margin:18px 0 0;padding-left:1.4em;display:grid;gap:16px}ol.q li{padding-left:.3em}ol.q b{display:block}ol.q .rec{display:block;color:var(--mute);font-size:14px;margin-top:4px}
+/* svg（単位はcm） */
+.dg text{font-family:inherit}
+.lb{font-size:2.1px;fill:var(--ink)}.lb.s{fill:var(--mute)}.lb.r{fill:var(--red)}.lb.c{fill:var(--cloth)}
+.lg{font-size:2.7px;fill:var(--ink)}.lg.s{fill:var(--mute)}.lg.r{fill:var(--red)}.lg.c{fill:var(--cloth)}
+.ld{stroke:var(--mute);stroke-width:.09}.dt{fill:var(--ink)}
+.gr{fill:none;stroke:var(--line);stroke-width:.08}
+.bn{fill:var(--bone2);stroke:var(--ink);stroke-width:.2;stroke-linejoin:round}
+.bl{fill:var(--bone);stroke:var(--ink);stroke-width:.2;stroke-linejoin:round}
+.bt{fill:var(--bone);stroke:var(--ink);stroke-width:.2;stroke-linejoin:round;fill-opacity:.6}
+.fib{fill:none;stroke:var(--ink);stroke-width:1.1;stroke-linecap:round}.fib2{fill:none;stroke:var(--bone);stroke-width:.7;stroke-linecap:round}
+.cav{fill:var(--line);stroke:var(--ink);stroke-width:.16}
+.dsh{fill:none;stroke:var(--mute);stroke-width:.14;stroke-dasharray:.8 .6}
+.skin{fill:none;stroke:var(--mute);stroke-width:.2;stroke-dasharray:.6 .45;stroke-linejoin:round}
+.jt{fill:var(--clav)}
+.rdl{fill:none;stroke:var(--red);stroke-width:.6;stroke-linecap:round;stroke-linejoin:round}
+.rp{fill:var(--panel);stroke:var(--red);stroke-width:.28}
+.tn{fill:none;stroke:var(--red);stroke-width:.7;stroke-linecap:round}
+.tn2{fill:none;stroke:var(--red);stroke-width:.35;stroke-dasharray:.9 .6;stroke-linecap:round}
+.clf{fill:var(--clothf);stroke:var(--cloth);stroke-width:.32;stroke-linejoin:round}
+.clb{fill:var(--cloth);fill-opacity:.5;stroke:var(--cloth);stroke-width:.25;stroke-linejoin:round}
+.fd{fill:none;stroke:var(--cloth);stroke-width:.18;stroke-linecap:round}
+.ar{fill:none;stroke:var(--ink);stroke-width:.15}
+.msc{fill:none;stroke:var(--rib);stroke-width:.5;stroke-linecap:round}
+.ghost{opacity:.33}
+.flr{stroke:var(--ink);stroke-width:.25}
+.sk{fill:var(--skin);stroke:var(--mute);stroke-width:.14;stroke-linejoin:round}
+.btns{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px}
+.btns button{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
+.btns button:hover,.btns button:focus-visible{border-color:var(--red)}
+.btns button[aria-pressed=true]{border-color:var(--red);box-shadow:inset 0 0 0 1px var(--red)}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
+<header class="band" style="padding-bottom:12px"><div class="wrap">
+<h1>腕と手の設計図：肩から吊るし、前腕でねじり、手は三つの値で握る</h1>
+<p class="lede">腕は上半身の設計図の肩甲骨（関節窩）からぶら下がる三つの部品です。上腕骨、前腕の二本の骨（尺骨と橈骨）、そして手。大事なのは<b>前腕のねじれ</b>で、手は尺骨ではなく<b>橈骨に乗っている</b>ので、橈骨が尺骨のまわりを回ると手のひらが上を向いたり下を向いたりします。手の約20個の関節は、<b>握り・人差し指・親指</b>の三つの値と手首の二つの角度だけで動かします。<b class="red">朱</b>は皮膚のすぐ下に骨がある所と、打つときに当てる面。<b style="color:var(--cloth)">紫</b>は袖です。</p>
+<div class="legend"><span><i class="sw" style="background:var(--bone2);height:10px"></i>骨</span><span><i class="sw" style="background:var(--skin);height:10px;outline:1px solid var(--mute)"></i>皮膚</span><span><i class="sw" style="background:var(--clav)"></i>関節の中心</span><span><i class="sw" style="background:var(--red)"></i>骨の稜線・当てる面</span><span><i class="sw" style="background:var(--cloth)"></i>袖</span><span><i class="sw" style="background:var(--red);height:6px"></i>布の張り</span></div>
+<p class="note">寸法は成人男性（身長約175cm）の代表値、角度は教科書的な目安で、個人差は大きいです。方眼は側面図で4cm、手の図で1cm。右腕を描きます。</p>
+</div></header>
+
+<div class="bar band" style="padding-top:0;padding-bottom:6px"><div class="wrap">
+<nav class="toc scroll" aria-label="目次"><a href="#side">1 側面と突き</a><a href="#twist">2 前腕のねじれ</a><a href="#hand">3 手と手首</a><a href="#dof">4 関節と自由度</a><a href="#cloth">5 袖の掛け方</a><a href="#size">6 寸法とつながり</a><a href="#q">7 決めたいこと</a></nav>
+<div class="seg" role="radiogroup" aria-label="着せる袖"><span class="t">袖（全部の図に反映）</span>
+<label><input type="radio" name="gm" value="none">なし</label>
+<label><input type="radio" name="gm" value="shirt" checked>長袖シャツ</label>
+<label><input type="radio" name="gm" value="dogi">道着（広い七分袖）</label></div>
+</div></div>
+
+<section class="band" id="side" style="padding-top:18px"><div class="wrap">
+<h2>1. 側面：腕は肩から吊るした三節の振り子</h2>
+<div class="wide">
+<figure><svg id="av" class="dg" role="img" aria-label="右腕の側面図。右が前。肩甲骨の関節窩に上腕骨頭がはまり、上腕骨、肘、前腕、手と続く。肩と肘のスライダーで動き、腕を上げると肩先が持ち上がる。袖を着せると、肘の後ろが張り、袖口が手首から上がる。"></svg>
+<figcaption><b>側面図（右が前）。</b>胴は点線の影。手は側面図の都合で、突き終わりの向き（手のひらが下、肘の側から見て後ろ）に固定して描いています。ねじれは2の図で。</figcaption></figure>
+<div>
+<div class="ctl"><label for="pu">正拳突き（引き手 → 突き終わり）</label><output id="puO" for="pu"></output><input type="range" id="pu" min="0" max="100" step="1" value="100"></div>
+<div class="ctl"><label for="sh">肩：腕を前へ上げる</label><output id="shO" for="sh"></output><input type="range" id="sh" min="-40" max="150" step="1" value="85"></div>
+<div class="ctl"><label for="el">肘を曲げる</label><output id="elO" for="el"></output><input type="range" id="el" min="0" max="145" step="1" value="0"></div>
+<ul class="rd-out"><li>肩甲上腕関節 <b id="ghO"></b></li><li>肩甲骨 <b id="scO"></b></li><li>肘の後ろの皮膚 <b id="ebO"></b></li><li>肩から拳まで <b id="reO"></b></li><li id="cuO"></li></ul>
+<ul class="pts">
+<li><b>肩は上半身の設計図のまま。</b>腕を上げると最初の約30°は肩甲上腕関節だけ、その先は肩甲骨と約1:2で分担し（全体で約2:1）、肩先が持ち上がります。袖の付け根も一緒に上がります。</li>
+<li><b>肘は蝶番一つ。</b>曲げは0〜約145°。伸ばし切ると肘頭（肘の後ろの出っ張り）が上腕骨の穴にはまって止まります。正面から見ると前腕は約10°外へ開いて付きます（運搬角）。</li>
+<li><b>肘の後ろは皮膚が伸びる所。</b>肘頭は皮膚のすぐ下の骨で、曲げると外回りが長くなります。袖はここで張り、その分だけ袖口が手首から上がります。</li>
+<li><b>正拳突きは三つの動きの合成。</b>肩を前へ、肘を伸ばす、そして最後の約1/3で前腕をねじって手のひらを上から下へ返します。スライダーを動かすと2の図も一緒に回ります。</li>
+</ul>
+</div>
+</div>
+</div></section>
+
+<section class="band" id="twist" style="padding-top:0"><div class="wrap">
+<h2>2. 前腕のねじれ：橈骨が尺骨のまわりを回り、手はその橈骨に乗っている</h2>
+<div class="two">
+<figure><svg id="tf" class="dg" role="img" aria-label="右の前腕を手のひら側から見た図。上が肘、下が手。尺骨はまっすぐ動かず、橈骨が肘の橈骨頭と手首の尺骨頭を結ぶ軸のまわりを回って尺骨の上を斜めに横切る。手は橈骨と一緒に回る。皮膚に描いた前の中心線は、肘ではほとんど回らず、手首に近いほど回ってらせんになる。"></svg>
+<figcaption><b>前腕を手のひら側から見た図（上が肘）。</b>朱の破線が回る軸（橈骨頭 → 尺骨頭）。朱の細線は皮膚に引いた前の中心線で、見えない側は点線。</figcaption></figure>
+<figure><svg id="tx" class="dg" role="img" aria-label="前腕の三つの断面。肘の下、中ほど、手首。尺骨は動かず、橈骨が尺骨のまわりを回る。皮膚の印は手首ほど大きく回る。シャツの袖口は手首と一緒に回り、道着の広い袖は下に垂れてほとんど回らない。"></svg>
+<figcaption><b>断面（肘から手の方を見る。上が手のひら側の基準）。</b>灰色の丸が尺骨、骨色の楕円が橈骨、朱の点が皮膚の印、紫の切り込みが袖の印。</figcaption>
+<div class="ctl"><label for="pr">前腕のねじれ（手のひら上 ⇄ 下）</label><output id="prO" for="pr"></output><input type="range" id="pr" min="-85" max="80" step="1" value="80"></div>
+<ul class="rd-out"><li>皮膚のねじれ 肘の下 <b id="tw1"></b> / 中ほど <b id="tw2"></b> / 手首 <b id="tw3"></b></li><li id="tcO"></li></ul>
+</figure>
+</div>
+<ul class="pts">
+<li><b>動かない骨と回る骨。</b>尺骨は肘の蝶番で上腕骨とつながり、ねじれでは動きません。橈骨は肘では橈骨頭がその場で回り、手首側は尺骨頭のまわりを弧を描いて回ります。手のひらを下に向けると、橈骨は尺骨の上を斜めに横切ります。</li>
+<li><b>手は橈骨に乗っている。</b>手首の関節は橈骨の先にあり、尺骨は手首に直接は付きません。だから手首は「橈骨の子」にします。これで、ねじると手が回るのが自然に出ます。</li>
+<li><b>皮膚のねじれは前腕の長さに配る。</b>骨は一つの角度で回りますが、皮膚は肘でほぼ0、手首で全部回ります。手首の一点だけでねじると、包み紙のように細くつぶれます（よくある失敗）。肩の内外旋の分は上腕に同じように配ります。</li>
+<li><b>手首の断面は楕円。</b>幅約6cm、厚さ約4cm。きつい袖口はこの楕円に引っかかって手首と一緒に回ります。道着の広い袖は手首に触れず、重さで下に垂れたままで、ほとんど回りません。</li>
+<li><b>突きの最後に手を返す。</b>引き手（手のひら上）から突き終わり（手のひら下）まで約165°。縦拳（親指が上）は途中の0°です。拳を返すと、袖には手首から肘へ斜めのしわが走ります。</li>
+</ul>
+</div></section>
+
+<section class="band" id="hand" style="padding-top:0"><div class="wrap">
+<h2>3. 手と手首：三つの値で、拳・開手・手刀・掌底・一指を作る</h2>
+<div class="btns" role="group" aria-label="手の形"><button type="button" data-p="fist">拳（正拳）</button><button type="button" data-p="open">開手</button><button type="button" data-p="shuto">手刀</button><button type="button" data-p="shotei">掌底</button><button type="button" data-p="ippon">一指</button></div>
+<div class="two">
+<figure><svg id="hs" class="dg" role="img" aria-label="右手を親指側から見た側面図。右が指先、下が手のひら。指は付け根、中の関節、先の関節の三か所で曲がる。手首は反らす・曲げるで回る。当てる面が朱で示される。"></svg>
+<figcaption><b>側面（親指側から。右が指先、下が手のひら側）。</b>手前が人差し指、奥の指ほど淡く見えます。</figcaption></figure>
+<figure><svg id="hp" class="dg" role="img" aria-label="自分の右手を手のひら側から見た図。上が指先、右が親指。指は握ると手前に巻き込まれて短く見える。親指は開く、そろえる、拳の上に巻くの三段階。手首を小指側・親指側に倒すと手全体が傾く。"></svg>
+<figcaption><b>手のひら側（自分の右手を見る向き。上が指先、右が親指）。</b>曲がった指は手前に倒れて短く見えます。</figcaption></figure>
+</div>
+<div class="ctls" style="margin-top:6px">
+<div class="ctl"><label for="hg">握り（中指・薬指・小指）</label><output id="hgO" for="hg"></output><input type="range" id="hg" min="0" max="100" step="1" value="100"></div>
+<div class="ctl"><label for="hi">人差し指</label><output id="hiO" for="hi"></output><input type="range" id="hi" min="0" max="100" step="1" value="100"></div>
+<div class="ctl"><label for="ht">親指（開く → そろえる → 巻く）</label><output id="htO" for="ht"></output><input type="range" id="ht" min="0" max="100" step="1" value="100"></div>
+<div class="ctl"><label for="wf">手首（反らす ⇄ 曲げる）</label><output id="wfO" for="wf"></output><input type="range" id="wf" min="-70" max="80" step="1" value="0"></div>
+<div class="ctl"><label for="wd">手首（小指側へ ⇄ 親指側へ）</label><output id="wdO" for="wd"></output><input type="range" id="wd" min="-35" max="20" step="1" value="0"></div>
+</div>
+<div class="seg" role="radiogroup" aria-label="指の巻き方" style="margin-top:8px"><span class="t">指の巻き方</span>
+<label><input type="radio" name="ord" value="tip" checked>指先から（拳を作る）</label>
+<label><input type="radio" name="ord" value="base">付け根から（つかむ）</label></div>
+<ul class="rd-out"><li>当てる面 <b id="stO"></b></li><li>人差し指 付け根/中/先 <b id="ixO"></b></li><li>中指〜小指 <b id="mxO"></b></li></ul>
+<ul class="pts">
+<li><b>指一本は三つの蝶番。</b>付け根（MCP）約90°、中（PIP）約105°、先（DIP）約70°。一つの値0〜100%から三つの角度を決めます。巻く順番は「指先から」（先と中が先に曲がり、最後に付け根で手のひらへ倒す＝正拳の作り方）と「付け根から」（物をつかむ）を切り替えられるようにしました。</li>
+<li><b>中指・薬指・小指はいつも一緒。</b>三本を別々に動かす場面は武術ではほとんどありません。薬指と小指は握ると中手骨ごと少し手のひらへ曲がり（手のひらのカップ）、拳の小指側が締まります。</li>
+<li><b>人差し指だけ別の値。</b>一指（人差し指一本で突く）、指差し、つまむ。人差し指を伸ばしたまま他を握れるのは、この一本を分けたからです。</li>
+<li><b>親指は一つの値で三段階。</b>0%で大きく開く、50%で人差し指の横にそろえる（手刀・掌底）、100%で人差し指と中指の上に巻いて拳を締める。開いているときは他の指も少し開きます。</li>
+<li><b>手首は二つの角度。</b>反らす約70°・曲げる約80°、親指側へ約20°・小指側へ約35°。掌底は反らして手のひらの付け根を前へ、手刀は指をそろえて小指側の縁で打ちます。拳は手首をまっすぐにして、人差し指と中指の中手骨が前腕の線にそろうように。</li>
+</ul>
+<table class="stack" style="margin-top:22px">
+<thead><tr><th>形</th><th>握り</th><th>人差し指</th><th>親指</th><th>手首</th><th>当てる面</th></tr></thead>
+<tbody>
+<tr><td>拳（正拳）</td><td class="n">100%</td><td class="n">100%</td><td class="n">100%</td><td class="n">まっすぐ</td><td>人差し指と中指の付け根の骨の頭（拳頭）</td></tr>
+<tr><td>開手</td><td class="n">0%</td><td class="n">0%</td><td class="n">0%</td><td class="n">まっすぐ</td><td>なし（受ける・つかむ前の形）</td></tr>
+<tr><td>手刀</td><td class="n">0%</td><td class="n">0%</td><td class="n">50%</td><td class="n">小指側へ約10°</td><td>小指側の縁（小指球から小指の付け根）</td></tr>
+<tr><td>掌底</td><td class="n">約30%</td><td class="n">約30%</td><td class="n">50%</td><td class="n">反らす約65°</td><td>手のひらの付け根</td></tr>
+<tr><td>一指</td><td class="n">100%</td><td class="n">0%</td><td class="n">100%</td><td class="n">まっすぐ</td><td>人差し指の先</td></tr>
+</tbody></table>
+</div></section>
+
+<section class="band" id="dof" style="padding-top:0"><div class="wrap">
+<h2>4. 関節と自由度：肩から指先まで、動かす値は九つ</h2>
+<div class="scroll">
+<table class="stack">
+<thead><tr><th>関節</th><th>動き</th><th>範囲の目安</th><th>この設計での扱い</th></tr></thead>
+<tbody>
+<tr><td>肩甲上腕関節</td><td>球関節</td><td class="n">屈曲 約120° / 伸展 約50°<br>外転 約120° / 内旋 約70° / 外旋 約90°</td><td>回転3自由度。肩甲骨との分担（2:1）は上半身の設計図のまま</td></tr>
+<tr><td>肘（腕尺関節）</td><td>蝶番</td><td class="n">屈曲 約145° / 伸展 0°（過伸展 約5°）</td><td>曲げ角1つ。運搬角 約10°（女性 約15°）は形として固定</td></tr>
+<tr><td>前腕（上下の橈尺関節）</td><td>ねじれ</td><td class="n">回外（手のひら上）約85°<br>回内（手のひら下）約80°</td><td>角度1つ。軸は橈骨頭 → 尺骨頭。橈骨が回り、尺骨は動かない。皮膚と袖のねじれは長さ方向に配る</td></tr>
+<tr><td>手首（橈骨手根関節＋手根中央関節）</td><td>2軸</td><td class="n">掌屈 約80° / 背屈 約70°<br>橈屈 約20° / 尺屈 約35°</td><td>角度2つ。手根骨8個は一つの塊にまとめる</td></tr>
+<tr><td>薬指・小指の中手骨（CM関節）</td><td>手のひらのカップ</td><td class="n">約10〜15°</td><td>握りの値から自動</td></tr>
+<tr><td>指の付け根（MCP、4本）</td><td>曲げ＋開き</td><td class="n">屈曲 約90° / 伸展 約20°<br>開き 片側約20°</td><td>曲げは握り（人差し指は自分の値）から。開きは親指の値から自動</td></tr>
+<tr><td>指の中・先（PIP・DIP、4本）</td><td>蝶番</td><td class="n">PIP 約105° / DIP 約70°</td><td>握りの値から自動。巻く順番は表で切り替え</td></tr>
+<tr><td>親指の付け根（CM関節）</td><td>鞍関節（2軸）</td><td class="n">開き 約50° / 向かい合わせ（対立）</td><td>親指の値から自動（開く → そろえる → 巻く）</td></tr>
+<tr><td>親指のMP・IP</td><td>蝶番</td><td class="n">MP 約55° / IP 約80°</td><td>親指の値から自動</td></tr>
+</tbody></table>
+</div>
+<p class="note">動かす値は、肩3・肘1・前腕のねじれ1・手首2・手3（握り・人差し指・親指）の合計10（肩甲骨は上半身側の値）。手の関節は約20ありますが、すべてこの3つから決まります。</p>
+</div></section>
+
+<section class="band" id="cloth" style="padding-top:0"><div class="wrap">
+<h2>5. 袖の掛け方：付け根は肩の稜線、袖口は手首の輪</h2>
+<div class="two">
+<ul class="pts" style="margin-top:0">
+<li><b>袖は肩先から吊る。</b>袖山の縫い目は上半身の肩先点（肩峰）と脇の下を通る輪で、ここだけが胴に縫い付いています。腕を上げると、肩甲骨が回って肩先ごと持ち上がり、袖山の高さが足りない分だけ袖全体が腕を滑って上がります。道着は脇にまち（襠）があるので上がりにくい。</li>
+<li><b>袖口は「抜けない輪」。</b>シャツの袖口の周り（約22cm）は手首（約17cm）より大きく、手の甲の幅（約25cmの周り）より小さい。だから手首の骨の出っ張り（尺骨頭・橈骨の茎状突起）の少し先で止まり、腰のウエストが腸骨稜に載るのと同じ仕組みになります。</li>
+<li><b>肘の後ろで張る。</b>肘頭の上では皮膚と袖が外回りに約7cm余分に要ります。袖丈のゆとりを超えると、袖口が手首から上がります（1の図）。内側の肘窩には布がたまってしわになります。</li>
+<li><b>ねじれは袖口で決まる。</b>きつい袖口は手首の楕円に引っかかって一緒に回り、袖の筒に斜めのしわを作ります。広い袖は回らずに垂れ、突きの速さで後ろへなびきます（はためき担当）。</li>
+</ul>
+<table class="stack">
+<thead><tr><th>骨の目印</th><th>場所</th><th>皮膚の厚さ</th><th>服との関係</th></tr></thead>
+<tbody>
+<tr><td>肩峰（肩先点）</td><td>肩のいちばん外</td><td class="n">約1cm</td><td>袖山の頂点、袖丈の起点</td></tr>
+<tr><td>肘頭</td><td>肘の後ろ</td><td class="n">約0.5cm</td><td>曲げると袖が張る点、袖丈の中間点</td></tr>
+<tr><td>上腕骨の内・外側上顆</td><td>肘の両側</td><td class="n">約0.5cm</td><td>袖の肘幅の目安</td></tr>
+<tr><td>尺骨の後ろの縁</td><td>肘から手首の小指側まで一直線</td><td class="n">約0.5cm</td><td>前腕の稜線。手刀の受け、袖の小指側の縫い目が落ちる線</td></tr>
+<tr><td>尺骨頭・橈骨の茎状突起</td><td>手首の両側のぐりぐり</td><td class="n">約0.3〜0.5cm</td><td>袖口が止まる所、腕時計の位置</td></tr>
+<tr><td>中手骨の頭（拳頭）</td><td>拳の指の付け根</td><td class="n">約0.5cm</td><td>正拳の当てる面</td></tr>
+<tr><td>豆状骨・手のひらの付け根</td><td>手首の手のひら側</td><td class="n">約1cm</td><td>掌底の当てる面</td></tr>
+</tbody></table>
+</div>
+<p class="note">シミュレーションの作りは上半身・下半身と同じです。骨に留めるのは袖山の縫い目だけ。袖口は留めず、手首の楕円より大きく手より小さい「輪」として布の端に持たせ、上腕・前腕・手のカプセルにぶつけて垂らします。</p>
+</div></section>
+
+<section class="band" id="size" style="padding-top:0"><div class="wrap">
+<h2>6. 寸法とつながり</h2>
+<div class="two">
+<table class="stack">
+<thead><tr><th>部位</th><th>寸法（目安）</th></tr></thead>
+<tbody>
+<tr><td>肩先 → 肘（上腕骨の長さ）</td><td class="n">約31cm（関節の中心どうしで約30cm）</td></tr>
+<tr><td>肘 → 手首</td><td class="n">約25cm（尺骨 約26.5cm、橈骨 約24cm）</td></tr>
+<tr><td>手の長さ（手首のしわ → 中指の先）</td><td class="n">約19cm（手のひら約10.5cm＋中指約8.5cm）</td></tr>
+<tr><td>手のひらの幅</td><td class="n">約8.5〜9cm</td></tr>
+<tr><td>手首</td><td class="n">幅約6cm、厚さ約4cm、周り約17cm</td></tr>
+<tr><td>前腕のいちばん太い所</td><td class="n">周り約27cm</td></tr>
+<tr><td>上腕（力こぶ）</td><td class="n">周り約29cm</td></tr>
+<tr><td>指の節（中指、関節の中心どうし）</td><td class="n">4.6 / 2.9 / 2.2cm</td></tr>
+<tr><td>親指の節</td><td class="n">中手骨 4.6 / 3.2 / 2.6cm</td></tr>
+</tbody></table>
+<div class="tree">
+<p class="k">骨のつながり（親 → 子）</p>
+<p><b>肩甲骨</b>（上半身の設計図：鎖骨＋胸郭の面で位置が決まる）</p>
+<p>　└ 上腕骨（肩甲上腕関節、球関節）</p>
+<p>　　　└ 尺骨（肘、蝶番）</p>
+<p>　　　　　└ 橈骨（ねじれ、尺骨のまわりを回る）</p>
+<p>　　　　　　　└ 手根（手首、2軸）</p>
+<p>　　　　　　　　　├ 中手骨2・3（固定）→ 人差し指・中指</p>
+<p>　　　　　　　　　├ 中手骨4・5（握りで少し曲がる）→ 薬指・小指</p>
+<p>　　　　　　　　　└ 親指の中手骨（鞍関節）→ MP → IP</p>
+<p class="k" style="margin-top:12px">ふつうの3Dの腕との違い</p>
+<p>多くのリグは前腕を一本の骨にして、手首の所でねじります。この設計では橈骨を尺骨の子にして本当に回し、手首を橈骨の子にします。骨の数は一つ増えるだけで、ねじれの見た目と袖口の向きが正しくなります。</p>
+<p class="k" style="margin-top:12px">服の支え</p>
+<p>上半身：首の付け根の輪＋肩の稜線。袖：肩先から脇を通る袖山の輪。下半身：ウエストの輪。袖口だけは留めない「抜けない輪」です。</p>
+</div>
+</div>
+</div></section>
+
+<section class="band" id="q" style="padding-top:0"><div class="wrap">
+<h2>7. 決めたいこと</h2>
+<p class="lede">3Dに組む前に相談したい点です。それぞれ私のおすすめを添えています。</p>
+<ol class="q">
+<li><b>手は「握り・人差し指・親指」の三つの値でよい？</b>握る・開くだけなら一つで足りますが、手刀（親指だけ曲げる）と一指（人差し指だけ伸ばす）が作れません。<span class="rec">おすすめは三つ＋手首の二つ。上の表の五つの形は全部これで作れます。小指だけ・中指だけの値は要らないと思います。</span></li>
+<li><b>指の巻く順番は？</b>（a）付け根から、（b）指先から、（c）形ごとに切り替え。<span class="rec">おすすめは（c）。拳を作るときは指先から巻いて最後に付け根で倒すと拳頭がきれいに出ます。物や相手の襟をつかむときは付け根から。図のラジオボタンで比べられます。</span></li>
+<li><b>前腕は二本の骨で本当にねじる？</b>（a）前腕を一本にして手首でねじる、（b）橈骨が尺骨のまわりを回る。<span class="rec">おすすめは（b）。骨が一本増えるだけで、拳の返しと袖口の向き、手首の楕円が正しく出ます。皮膚のねじれは（a）（b）どちらでも長さ方向に配る必要があります。</span></li>
+<li><b>手の肉はどう作る？</b><span class="rec">おすすめは、指の節ごとの硬いカプセルと、手のひらの硬い板（親指の付け根と小指側の二つのふくらみ付き）。胸の板・お尻の殻と同じ考え方です。指の関節のしわは後回しにします。</span></li>
+<li><b>男女差は？</b><span class="rec">おすすめは長さの比率と運搬角（肘の開き：男性約10°・女性約15°）、手の大きさの三つの値だけ。部品は共通にします。</span></li>
+<li><b>最初に着せる袖は？</b><span class="rec">おすすめは、仕組みの確認に長袖シャツ（袖山の縫い目と袖口の輪）、本命は道着の広い七分袖。道着は突きでなびき、game002で満足できた「布のはためき」を袖で再現する場所になります。</span></li>
+<li><b>当てる面を骨格に持たせる？</b><span class="rec">おすすめは、拳頭・手刀・掌底・指先の四つの「当てる面」を手の骨に付けた名前付きの点にすること。一指組手の当たり判定と、打った瞬間の手首の向きのチェックにそのまま使えます。</span></li>
+<li><b>腕の動かし方は？</b>肩から順に角度を決めるか、拳の位置を決めて肩と肘を逆に解くか。<span class="rec">おすすめは両方。突きや受けは拳の位置（狙い）から逆に解き、肘の向きは一つの値で決めます。振り回す動きや脱力は肩から順に。前腕のねじれは突きの進み具合から自動で返す（1の図）のがよいと思います。</span></li>
+</ol>
+</div></section>
+<script>
+{
+const D=Math.PI/180, f2=n=>(+n).toFixed(2), pt=p=>f2(p[0])+' '+f2(p[1]);
+const add=(a,b)=>[a[0]+b[0],a[1]+b[1]], sub=(a,b)=>[a[0]-b[0],a[1]-b[1]], mul=(a,k)=>[a[0]*k,a[1]*k];
+const rot=(p,a)=>[p[0]*Math.cos(a)-p[1]*Math.sin(a),p[0]*Math.sin(a)+p[1]*Math.cos(a)];
+const lerp=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t], len=v=>Math.hypot(v[0],v[1]), li=(a,b,t)=>a+(b-a)*t;
+const $=id=>document.getElementById(id);
+function cr(P,closed){const n=P.length,g=i=>closed?P[(i+n)%n]:P[Math.max(0,Math.min(n-1,i))];let d='M'+pt(P[0]);
+  for(let i=0;i<(closed?n:n-1);i++){const p0=g(i-1),p1=g(i),p2=g(i+1),p3=g(i+2);
+    d+='C'+pt([p1[0]+(p2[0]-p0[0])/6,p1[1]+(p2[1]-p0[1])/6])+' '+pt([p2[0]-(p3[0]-p1[0])/6,p2[1]-(p3[1]-p1[1])/6])+' '+pt(p2);}
+  return closed?d+'Z':d;}
+const poly=(P,closed)=>'M'+P.map(pt).join('L')+(closed?'Z':'');
+function grid(id,vb,s=4){const[x,y,w,h]=vb;return `<defs><pattern id="${id}" width="${s}" height="${s}" patternUnits="userSpaceOnUse" x="0" y="0"><path d="M${s} 0H0V${s}" class="gr"/></pattern></defs><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#${id})"/>`;}
+function lab(t,x,y,a,p,c='lb',k=1){const sx=a==='end'?x+.6*k:a==='start'?x-.6*k:x, sy=y-.7*k;
+  return `<line class="ld" style="stroke-width:${.09*k}" x1="${f2(sx)}" y1="${f2(sy)}" x2="${f2(p[0])}" y2="${f2(p[1])}"/><circle class="dt" cx="${f2(p[0])}" cy="${f2(p[1])}" r="${.32*k}"/><text class="${c}" style="font-size:${2.1*k}px" x="${f2(x)}" y="${f2(y)}" text-anchor="${a}">${t}</text>`;}
+const txt=(t,x,y,a='start',c='lb s',k=1)=>`<text class="${c}" style="font-size:${2.1*k}px" x="${f2(x)}" y="${f2(y)}" text-anchor="${a}">${t}</text>`;
+const setVB=(el,vb)=>el.setAttribute('viewBox',vb.join(' '));
+const jt=(p,r=.6)=>`<circle class="jt" cx="${f2(p[0])}" cy="${f2(p[1])}" r="${r}"/>`;
+const rp=(p,r=.55,w=.28)=>`<circle class="rp" style="stroke-width:${w}" cx="${f2(p[0])}" cy="${f2(p[1])}" r="${r}"/>`;
+const gm=()=>document.querySelector('input[name=gm]:checked').value;
+const ramp=(v,a,b)=>Math.max(0,Math.min(1,(v-a)/(b-a))), sm=x=>x*x*(3-2*x);
+/* 太さのある線（指・骨）：外形線→塗り */
+const capsule=(P,w,cls='')=>`<path style="fill:none;stroke:var(--mute);stroke-width:${f2(w+.26)};stroke-linecap:round;stroke-linejoin:round" d="${poly(P)}"/><path style="fill:none;stroke:var(--skin);stroke-width:${f2(w)};stroke-linecap:round;stroke-linejoin:round" d="${poly(P)}"/>`;
+const boneLine=(P,w)=>`<path style="fill:none;stroke:var(--ink);stroke-width:${f2(w)};stroke-linecap:round;stroke-linejoin:round" d="${poly(P)}"/><path style="fill:none;stroke:var(--bone);stroke-width:${f2(w*.6)};stroke-linecap:round;stroke-linejoin:round" d="${poly(P)}"/>`;
+function hull(P){const p=P.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]);if(p.length<3)return p;const c=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);
+  const lo=[],up=[];for(const q of p){while(lo.length>=2&&c(lo[lo.length-2],lo[lo.length-1],q)<=0)lo.pop();lo.push(q);}
+  for(const q of p.slice().reverse()){while(up.length>=2&&c(up[up.length-2],up[up.length-1],q)<=0)up.pop();up.push(q);}
+  return lo.slice(0,-1).concat(up.slice(0,-1));}
+function tube(P,R){const n=P.length,L=[],Q=[];
+  for(let i=0;i<n;i++){const a=P[Math.max(0,i-1)],b=P[Math.min(n-1,i+1)];let t=sub(b,a);t=mul(t,1/len(t));const nn=[-t[1],t[0]];
+    L.push(add(P[i],mul(nn,R[i])));Q.push(add(P[i],mul(nn,-R[i])));}
+  return [L,Q];}
+
+/* ================= 手のモデル（手の座標：a=親指側+, d=指先へ+, p=手のひら側+。原点は手首の関節中心） ================= */
+const FING=[
+ {n:'人差し指',a:2.4,d:9.2,L:[4.2,2.5,2.0],w:1.9,f0:2,f1:10},
+ {n:'中指',a:.45,d:9.5,L:[4.6,2.9,2.2],w:2.0,f0:0,f1:0},
+ {n:'薬指',a:-1.45,d:8.9,L:[4.3,2.8,2.1],w:1.85,f0:-2,f1:-9},
+ {n:'小指',a:-3.2,d:8.0,L:[3.4,2.0,1.9],w:1.65,f0:-5,f1:-20}];
+const PALMO=[[2.9,.2],[3.7,3.2],[3.6,6.6],[3.3,9.3],[.45,9.75],[-2.4,9.2],[-4.0,8.1],[-4.2,4.0],[-2.9,.2]];
+function curl(v,tip){const w=tip?[[.4,1],[.1,.75],[0,.6]]:[[0,.6],[.2,.8],[.4,1]];return [90,105,70].map((m,i)=>m*sm(ramp(v,w[i][0],w[i][1])));}
+const TK=[[[.7,.65,.3],[.55,.8,.2],[.45,.88,.15]],[[.4,.85,.35],[.25,.9,.45],[.1,.85,.55]],[[.15,.75,.65],[-.6,.6,.25],[-.95,.15,0]]];
+function handModel(S){
+  const cd=Math.cos(S.dv*D),sd=Math.sin(S.dv*D),cf=Math.cos(S.wf*D),sf=Math.sin(S.wf*D);
+  const T=q=>{const a=q[0]*cd+q[1]*sd,d=-q[0]*sd+q[1]*cd,p=q[2];return [a,d*cf-p*sf,d*sf+p*cf];};
+  const sp=Math.max(0,1-S.t/.3)*(1-Math.max(S.g,S.i)*.8);
+  const fingers=FING.map((F,k)=>{const v=k===0?S.i:S.g,ang=curl(v,S.tip),fan=(F.f0+(F.f1-F.f0)*sp)*D,fd=[Math.sin(fan),Math.cos(fan)];
+    const cup=k===3?.9*S.g:k===2?.4*S.g:0;let cur=[F.a,F.d,cup];const pts=[[F.a*.42,1.6,0],cur];let c=0;
+    ang.forEach((g,j)=>{c+=g*D;const dir=[fd[0]*Math.cos(c),fd[1]*Math.cos(c),Math.sin(c)];cur=cur.map((x,q)=>x+dir[q]*F.L[j]);pts.push(cur);});
+    return {pts:pts.map(T),w:F.w,ang,k};});
+  const seg=S.t<.5?0:1,u=S.t<.5?S.t/.5:(S.t-.5)/.5,TL=[4.6,3.2,2.6];let cur=[2.2,1.5,1.0];const tp=[[.9,.6,0],cur];
+  for(let j=0;j<3;j++){const v=TK[seg][j].map((x,q)=>x+(TK[seg+1][j][q]-x)*u),l=Math.hypot(...v);cur=cur.map((x,q)=>x+v[q]/l*TL[j]);tp.push(cur);}
+  const palm=[];PALMO.forEach(([a,d])=>{const th=(a>3&&d<7)?2.4:(a<-3.5&&d<7)?2.0:1.4;palm.push(T([a,d,th]),T([a,d,-1.2]));});
+  /* 当てる面 */
+  let st='なし（受ける・つかむ）',sf2=[];
+  const mcpTop=k=>{const F=FING[k];return T([F.a,F.d+.9,-.6]);};
+  if(S.g>.8&&S.i>.8){st='拳頭（人差し指と中指の付け根）';sf2=[mcpTop(0),mcpTop(1)];}
+  else if(S.g>.8&&S.i<.25){st='人差し指の先';sf2=[fingers[0].pts[4]];}
+  else if(S.g<.45&&S.i<.45&&S.wf<-40){st='掌底（手のひらの付け根）';sf2=[T([2.0,1.2,1.9]),T([0,1.0,1.9]),T([-2.4,1.2,1.9])];}
+  else if(S.g<.2&&S.i<.2&&S.t>.35){st='手刀（小指側の縁）';sf2=[T([-3.4,1.5,.2]),T([-4.2,4.5,.2]),T([-4.1,7.8,.2])];}
+  return {fingers,thumb:{pts:tp.map(T),w:2.2},palm,st,sf:sf2,T};
+}
+/* 手を描く。P:手の座標→画面、Z:奥行き（大きいほど手前） */
+function drawHand(H,P,Z,k=1){
+  let s='';const items=[];
+  items.push({z:0,draw:()=>`<path class="sk" style="stroke-width:${.14*k}" d="${cr(hull(H.palm.map(P)),true)}"/>`});
+  H.fingers.forEach(f=>{const z=f.pts.slice(1).reduce((a,q)=>a+Z(q),0)/4;items.push({z,draw:()=>{const Q=f.pts.map(P);
+    return capsule([lerp(Q[0],Q[1],.75),...Q.slice(1)],f.w*k)+boneLine([Q[0],Q[1]],.5*k)+boneLine([Q[1],Q[2],Q[3],lerp(Q[3],Q[4],.75)],.55*k)+[1,2,3].map(i=>jt(Q[i],.2*k)).join('');}});});
+  {const f=H.thumb,z=f.pts.slice(2).reduce((a,q)=>a+Z(q),0)/3;items.push({z,draw:()=>{const Q=f.pts.map(P);
+    return capsule([lerp(Q[1],Q[2],.45),Q[2],Q[3],Q[4]],f.w*k)+boneLine([Q[1],Q[2],Q[3],lerp(Q[3],Q[4],.75)],.6*k)+[1,2,3].map(i=>jt(Q[i],.2*k)).join('');}});}
+  items.sort((a,b)=>a.z-b.z).forEach(it=>s+=it.draw());
+  if(H.sf.length){const Q=H.sf.map(P);s+=Q.length>1?`<path class="tn" style="stroke-width:${.7*k}" d="${poly(Q)}"/>`:'';Q.forEach(q=>s+=rp(q,.5*k,.28*k));}
+  return s;
+}
+
+/* ================= 1. 側面 ================= */
+const LU=30,LF=25;
+const GARM={shirt:{base:LF+1,slack:2,ec:2.2,cap:5,eu:.9,ef:.9,ec2:.9},dogi:{base:LF-7,slack:4,ec:1.0,cap:2.5,eu:1.8,ef:2.4,ec2:3.6}};
+function handState(){return {g:+$('hg').value/100,i:+$('hi').value/100,t:+$('ht').value/100,wf:+$('wf').value,dv:+$('wd').value,tip:document.querySelector('input[name=ord]:checked').value==='tip'};}
+function drawArm(){
+  const s=+$('sh').value,e=+$('el').value,el=$('av'),vb=[-36,-68,116,136];setVB(el,vb);
+  const scap=s>30?(s-30)/3:0,gh=s-scap,rise=.09*scap;
+  const G=[0,-rise*.8],AC=[.8,-3.6-rise];
+  const u=rot([0,1],-s*D),E=add(G,mul(u,LU)),f=rot(u,-e*D),W=add(E,mul(f,LF)),post=rot(u,90*D),pal=rot(f,90*D);
+  let o=grid('ga',vb);
+  /* 胴の影 */
+  o+=`<g class="ghost"><path class="dsh" d="${cr([[-4,-10],[6,-7],[10,4],[11,20],[9,36],[4,44],[-8,44],[-14,34],[-15,18],[-13,2],[-10,-7]],true)}"/><path class="dsh" d="M-2 -10L-1 -22M4 -9L5 -21"/></g>`;
+  o+=txt('胸郭',2,24,'middle','lb s');
+  /* 肩甲骨（側面でみた関節窩と肩峰） */
+  o+=`<path class="bn" style="fill-opacity:.7" d="${cr([[-6.5,-3.5-rise],[-1,-4.8-rise],[2.2,-3.5-rise],[1.4,-1.6-rise],[-1.2,1.8-rise*.6],[-6,10-rise*.3],[-8.4,6]],true)}"/>`;
+  /* 皮膚 */
+  const sp=[G,add(G,mul(u,8)),add(G,mul(u,18)),add(G,mul(u,27)),E,add(E,mul(f,5)),add(E,mul(f,14)),add(E,mul(f,22)),W];
+  const sr=[5.2,4.7,4.3,3.9,3.6,4.1,3.5,2.6,2.1];
+  const [sL,sR]=tube(sp,sr);
+  /* 袖 */
+  const g=gm();let cuInfo='袖なし',rr=0;
+  if(g!=='none'){const C=GARM[g];const pull=C.cap*Math.max(0,1-Math.cos(Math.max(0,s-20)*D));rr=Math.max(0,pull+C.ec*e*D-C.slack);
+    const cd=Math.max(1.5,C.base-rr),pts=[add(G,mul(u,-1.6)),add(G,mul(u,8)),add(G,mul(u,18)),add(G,mul(u,27)),E],rad=[5.6+C.eu,4.7+C.eu,4.3+C.eu,3.9+C.eu,3.6+C.eu];
+    [5,10,14,18,22,26].filter(x=>x<cd).concat([cd]).forEach(x=>{pts.push(add(E,mul(f,x)));rad.push(li(3.9,2.2,x/LF)+li(C.ef,C.ec2,x/LF));});
+    let [cL,cR]=tube(pts,rad);
+    if(g==='dogi'){const hz=Math.abs(f[0]);const sag=(q,i)=>i<5?q:add(q,[0,2.6*hz*((i-4)/(pts.length-5))]);cL=cL.map(sag);cR=cR.map(sag);}
+    o+=`<path class="clf" d="${cr([...cL,...cR.slice().reverse()],true)}"/>`;
+    o+=`<path class="fd" d="M${pt(cL[cL.length-1])}L${pt(cR[cR.length-1])}"/><path class="fd" style="stroke-dasharray:.8 .6" d="M${pt(cL[0])}L${pt(cR[0])}"/>`;
+    if(rr>.2&&e>15){const pf=rot(f,90*D),r0=3.7+C.eu;o+=`<path class="tn" d="${cr([add(add(E,mul(u,-6)),mul(post,r0)),add(E,mul(lerp(post,pf,.5),r0+.3)),add(add(E,mul(f,6)),mul(pf,r0))])}"/>`;}
+    const ex=Math.max(0,LF-cd);
+    cuInfo=rr>.2?`<span class="warn">袖口が ${rr.toFixed(1)}cm 上がる${ex>.5?`（前腕が ${ex.toFixed(0)}cm 見える）`:''}</span>`:`袖口：手首にとどまる（ゆとり ${(C.slack-pull-C.ec*e*D).toFixed(1)}cm）`;
+  }
+  o+=`<path class="skin" d="${cr([...sL,...sR.slice().reverse()],true)}"/>`;
+  /* 骨 */
+  o+=boneLine([add(G,mul(u,2)),add(G,mul(u,LU-2.5))],1.9);
+  o+=`<circle class="bl" cx="${f2(G[0])}" cy="${f2(G[1])}" r="2.4"/>`;
+  const cond=add(E,mul(u,-.6));o+=`<circle class="bl" cx="${f2(cond[0])}" cy="${f2(cond[1])}" r="1.6"/>`;
+  const olec=add(E,mul(post,1.9));
+  o+=boneLine([add(olec,mul(u,-.6)),add(E,mul(f,1.5)),add(E,mul(f,LF-.8))],1.3);
+  o+=`<g style="opacity:.85">${boneLine([add(E,mul(pal,.6)),add(add(E,mul(f,LF-.6)),mul(pal,.7))],1.15)}</g>`;
+  /* 手 */
+  const H=handModel(handState());const HP=q=>add(add(W,mul(f,q[1])),mul(pal,q[2]));o+=drawHand(H,HP,q=>-q[0],1.15);
+  /* 関節・稜線 */
+  const pf=rot(f,90*D);o+=`<path class="rdl" d="${cr([add(add(E,mul(u,-2.5)),mul(post,3.3)),add(E,mul(lerp(post,pf,.5),3.5)),add(add(E,mul(f,8)),mul(pf,3.2)),add(add(E,mul(f,LF-.5)),mul(pf,2.0))])}"/>`;
+  o+=rp(AC,.7)+jt(G,.75)+jt(E,.7)+jt(W,.6);
+  /* ラベル */
+  o+=lab('肩峰（肩先点）',-18,-30,'end',AC,'lb r')+lab('上腕骨頭',-18,-24,'end',G)+lab('肩甲骨',-18,-18,'end',[-6,4])
+    +lab('肘頭',E[0]<-10?E[0]-6:-18,E[1]<-40?E[1]:Math.max(E[1]+6,-12),'end',add(E,mul(post,3.4)),'lb r')
+    +lab('尺骨の縁（稜線）',W[0]+(f[0]>0?2:-2)-(f[0]>0?0:0),Math.min(78,W[1]+(f[1]>0?20:8)),f[0]<-.3?'end':'start',add(add(E,mul(f,16)),mul(rot(f,90*D),2.8)),'lb r');
+  o+=`<path class="ar" d="M-33 64h10M-33 63.4v1.2M-23 63.4v1.2"/>`+txt('10cm',-28,63,'middle');
+  o+=txt('前 →',78,-64,'end','lb');
+  el.innerHTML=o;
+  $('shO').textContent=(s<0?'後ろへ ':'')+Math.abs(s)+'°';$('elO').textContent=e+'°';
+  $('ghO').textContent=gh.toFixed(0)+'°';$('scO').textContent=scap.toFixed(0)+'°（肩先 +'+rise.toFixed(1)+'cm）';
+  $('ebO').textContent='+'+(2.8*e*D).toFixed(1)+'cm';
+  const tipF=add(W,mul(f,H.fingers[1].pts.reduce((m,q)=>Math.max(m,q[1]),0)));$('reO').textContent=len(sub(tipF,G)).toFixed(0)+'cm';
+  $('cuO').innerHTML=cuInfo;
+}
+
+/* ================= 2. 前腕のねじれ ================= */
+const UH=[-2.0,24.2],RH=[1.9,1.2],RR=3.0;
+const ska=t=>li(4.3,3.0,t),skb=t=>li(3.5,1.9,t),axX=t=>li(RH[0],UH[0],t);
+let REL=0;const skc=t=>{const o=li(.2,-.1,t)-axX(t),a=t*REL;return axX(t)+o*Math.cos(a);},skz=t=>{const o=li(.2,-.1,t)-axX(t);return o*Math.sin(t*REL);};
+function drawTwist(){
+  const p=+$('pr').value,th=(p+90)*D,rel=(p+85)*D,g=gm();REL=rel;
+  let el=$('tf'),vb=[-17,-9,34,59];setVB(el,vb);let o=grid('gt',vb,2);
+  /* 皮膚の外形 */
+  const ys=[],Ls=[],Rs=[];for(let i=0;i<=10;i++){const t=i/10,al=t*rel,w=Math.hypot(ska(t)*Math.cos(al),skb(t)*Math.sin(al)),y=-1+26*t;Ls.push([skc(t)-w,y]);Rs.push([skc(t)+w,y]);}
+  /* 袖（シャツ：全体、道着：七分） */
+  if(g!=='none'){const end=g==='shirt'?1:.72,ex=g==='shirt'?.8:1.8;const A=[],B=[];for(let i=0;i<=10;i++){const t=i/10*end,al=t*rel*(g==='shirt'?.85:.15),w=Math.hypot((ska(t)+ex+(g==='dogi'?t*1.6:0))*Math.cos(al),(skb(t)+ex)*Math.sin(al));A.push([skc(t)-w,-1+26*t]);B.push([skc(t)+w,-1+26*t]);}
+    o+=`<path class="clf" d="${cr([[A[0][0],-8],...A,...B.slice().reverse(),[B[0][0],-8]],true)}"/><path class="fd" d="M${pt(A[10])}L${pt(B[10])}"/>`;
+    if(g==='shirt'&&Math.abs(rel)>.3){for(let j=0;j<4;j++){const y0=6+j*4.5;const w=ska(y0/26)+.8;o+=`<path class="fd" d="M${f2(skc(.3)-w*.8)} ${f2(y0)}Q${f2(skc(.3))} ${f2(y0+2.2*Math.min(1,rel/2))} ${f2(skc(.3)+w*.8)} ${f2(y0+3.6*Math.min(1,rel/2.4))}"/>`;}}
+  }
+  /* 手 */
+  const hc=skc(1),cw=Math.cos(th),w=4.3*Math.abs(cw)+.8*Math.abs(Math.sin(th));
+  o+=`<path class="sk" d="${cr([[hc-w*.75,25.4],[hc+w*.75,25.4],[hc+w,30],[hc+w,34.6],[hc+w*.95,39],[hc+w*.75,43.6],[hc,44.4],[hc-w*.7,43.4],[hc-w*.9,38],[hc-w*.98,33],[hc-w*.9,28]],true)}"/>`;
+  if(Math.abs(cw)>.3)[-.5,0,.5].forEach(k=>o+=`<path class="ld" style="stroke:var(--mute);stroke-width:.12" d="M${f2(hc+w*k)} 35.2V43"/>`);
+  o+=capsule([[hc+3.4*cw,27.5],[hc+5.6*cw,31.5],[hc+6.4*cw,35.2]],2.0);
+  o+=txt(cw>.35?'手のひら':cw<-.35?'手の甲':'親指が上（縦拳）',hc,48,'middle','lb',.6);
+  /* 上腕骨の下端 */
+  o+=`<path class="bn" d="${cr([[-1.8,-8],[-2.3,-3.4],[-4.6,-1.6],[-4.1,.1],[-1.6,.7],[.5,.2],[1.1,.8],[2.9,.5],[3.9,-.7],[2.3,-3.5],[1.8,-8]],true)}"/>`;
+  /* 尺骨 */
+  o+=`<path class="bl" d="${cr([[-.6,-1.2],[-2.0,-1.0],[-2.4,1.8],[-1.7,6],[-1.8,16],[-2.3,23.2],[-3.0,25.1],[-1.6,25.0],[-1.0,23.4],[-.8,16],[-.5,6],[.2,2.0]],true)}"/>`;
+  /* 回る軸 */
+  const ax0=lerp(RH,UH,-.12),ax1=lerp(RH,UH,1.12);o+=`<path class="rdl" style="stroke-width:.22;stroke-dasharray:.9 .6" d="M${pt(ax0)}L${pt(ax1)}"/>`;
+  /* 橈骨 */
+  const D2=[UH[0]+RR*Math.cos(th),24.1],ctl=[(RH[0]+D2[0])/2+1.4*Math.cos(th),12.5];
+  o+=`<path style="fill:none;stroke:var(--ink);stroke-width:1.5;stroke-linecap:round" d="M${pt([RH[0],2.2])}Q${pt(ctl)} ${pt(D2)}"/><path style="fill:none;stroke:var(--bone);stroke-width:1.1;stroke-linecap:round" d="M${pt([RH[0],2.2])}Q${pt(ctl)} ${pt(D2)}"/>`;
+  o+=`<ellipse class="bl" cx="${f2(RH[0])}" cy="${f2(RH[1])}" rx="1.3" ry=".75"/>`;
+  const rx=Math.hypot(1.6*Math.cos(th),1.0*Math.sin(th));o+=`<ellipse class="bl" cx="${f2(D2[0])}" cy="${f2(D2[1]+.4)}" rx="${f2(rx)}" ry=".95"/>`;
+  /* 皮膚 */
+  o+=`<path class="skin" d="${cr(Ls)}"/><path class="skin" d="${cr(Rs)}"/>`;
+  /* 皮膚の前の中心線（らせん） */
+  let segV=[],segH=[],cur=null,vis=null;const flush=()=>{if(cur&&cur.length>1)(vis?segV:segH).push(cur);};
+  for(let i=0;i<=40;i++){const t=i/40,al=t*rel,b=skb(t),x=skc(t)-ska(t)*Math.sin(al),z=b*Math.cos(al),v=z>=0,q=[x,-1+26*t];
+    if(vis===null||v!==vis){flush();cur=cur?[cur[cur.length-1],q]:[q];vis=v;}else cur.push(q);}
+  flush();segH.forEach(S=>o+=`<path class="dsh" style="stroke:var(--red)" d="${poly(S)}"/>`);segV.forEach(S=>o+=`<path class="rdl" style="stroke-width:.3" d="${poly(S)}"/>`);
+  o+=jt(RH,.4)+jt(UH,.4);
+  o+=lab('上腕骨',-9,-5,'end',[-3,-3],'lb',.6)+lab('橈骨頭',9,-3,'start',RH,'lb',.6)+lab('尺骨',-9,12,'end',[-1.3,12],'lb',.6)+lab('橈骨',9,14,'start',[(RH[0]+D2[0])/2+.7*Math.cos(th),13],'lb',.6)+lab('尺骨頭',-6,20.4,'end',UH,'lb r',.6)+txt('（回る軸の下端）',-6,22,'end','lb r',.55);
+  o+=txt('外（親指側）→',16.5,-7.2,'end','lb s',.6)+txt('← 内',-16.5,-7.2,'start','lb s',.6);
+  el.innerHTML=o;
+  /* 断面 */
+  el=$('tx');vb=[-25,-10,50,25];setVB(el,vb);o='';
+  const lv=[[.1,'肘の下'],[.5,'前腕の中ほど'],[1,'手首']];const tw=[];
+  lv.forEach(([t,nm],j)=>{const cx=-16+j*16,al=t*rel,deg=al/D;tw.push(deg);
+    const S=q=>[cx+q[0],-q[1]];let s='';
+    /* 袖 */
+    if(g==='shirt'||(g==='dogi'&&t<.8)){const sh=g==='shirt';const sa=sh?.85*al:.15*al,ra=sh?ska(t)+.8:ska(t)+1.8+t*1.6,rb=sh?skb(t)+.8:ska(t)+1.8+t*1.6,c=sh?[skc(t),skz(t)]:[skc(t),-1.2-t];
+      const C=S(c);s+=`<ellipse class="clf" transform="translate(${f2(C[0])} ${f2(C[1])}) rotate(${f2(-sa/D)})" rx="${f2(ra)}" ry="${f2(rb)}"/>`;
+      const nq=S([c[0]-rb*Math.sin(sa),c[1]+rb*Math.cos(sa)]);const nq2=S([c[0]-(rb-1)*Math.sin(sa),c[1]+(rb-1)*Math.cos(sa)]);s+=`<path style="stroke:var(--cloth);stroke-width:.4" d="M${pt(nq)}L${pt(nq2)}"/>`;}
+    const C=S([skc(t),skz(t)]);s+=`<ellipse class="sk" transform="translate(${f2(C[0])} ${f2(C[1])}) rotate(${f2(-deg)})" rx="${f2(ska(t))}" ry="${f2(skb(t))}"/>`;
+    const U=S([li(-1.0,-2.0,t),-.4]);s+=`<circle class="bn" cx="${f2(U[0])}" cy="${f2(U[1])}" r="${f2(li(1.2,.9,t))}"/>`;
+    const axx=li(RH[0],UH[0],t),Rc=S([axx+RR*t*Math.cos(th),RR*t*Math.sin(th)]);
+    s+=`<ellipse class="bl" transform="translate(${f2(Rc[0])} ${f2(Rc[1])}) rotate(${f2(-(th/D-0))})" rx="${f2(li(1.1,1.6,t))}" ry="${f2(li(1.1,1.0,t))}"/>`;
+    s+=`<circle class="jt" cx="${f2(S([axx,0])[0])}" cy="${f2(S([axx,0])[1])}" r=".25"/>`;
+    const M=S([skc(t)-skb(t)*Math.sin(al),skz(t)+skb(t)*Math.cos(al)]);s+=`<circle style="fill:var(--red)" cx="${f2(M[0])}" cy="${f2(M[1])}" r=".45"/>`;
+    if(t===1){const dir=[Math.cos(th),-Math.sin(th)],a0=add(C,mul(dir,ska(t)*.8+.6)),a1=add(a0,mul(dir,2.6));s+=`<path class="ar" style="stroke-width:.2" d="M${pt(a0)}L${pt(a1)}"/>`+txt('親指',a1[0]+(dir[0]>=0?.4:-.4),a1[1]+(dir[1]<0?-.4:1.6),dir[0]>=0?'start':'end','lb s',.8);}
+    s+=txt(nm,cx,11.6,'middle','lb',.9)+txt(`皮膚 ${deg.toFixed(0)}°`,cx,13.6,'middle','lb s',.8);
+    o+=s;});
+  o+=txt('手のひら側 ↑',-24.5,-8.4,'start','lb s',.8);
+  el.innerHTML=o;
+  $('prO').textContent=p<-10?`手のひら上（回外 ${-p}°）`:p>10?`手のひら下（回内 ${p}°）`:`親指が上（${p}°）`;
+  $('tw1').textContent=tw[0].toFixed(0)+'°';$('tw2').textContent=tw[1].toFixed(0)+'°';$('tw3').textContent=tw[2].toFixed(0)+'°';
+  $('tcO').innerHTML=g==='shirt'?`袖口の回転 約${(.85*tw[2]).toFixed(0)}°（手首の楕円に引っかかって回る）`:g==='dogi'?`袖口の回転 約${(.15*tw[2]*.72).toFixed(0)}°（広い袖は垂れたまま）`:'袖なし';
+}
+
+/* ================= 3. 手 ================= */
+function drawHandViews(){
+  const S=handState(),H=handModel(S);
+  /* 側面：画面 x=d, y=p。奥行き a */
+  let el=$('hs'),vb=[-9,-20,31,40];setVB(el,vb);let o=grid('gh',vb,1);
+  o+=`<path class="sk" d="${cr([[-15,-3.1],[-6,-2.4],[0,-1.8],[.4,0],[0,2.0],[-6,2.6],[-15,3.2]],false)}"/>`;
+  o+=`<g style="opacity:.7">${boneLine([[-15,.2],[-1.0,.4]],1.0)}</g>`+boneLine([[-15,-.6],[-.8,-.5]],1.25);
+  o+=`<ellipse class="bn" cx="0" cy="0" rx="1.4" ry="1.2"/>`;
+  o+=drawHand(H,q=>[q[1],q[2]],q=>q[0]);
+  o+=jt([0,0],.4);
+  o+=txt('手の甲側 ↑',-8.5,-18.8,'start','lb s',.45)+txt('前腕',-6,-3.6,'middle','lb s',.45);
+  o+=`<path class="ar" style="stroke-width:.08" d="M-8 18.5h5M-8 18.2v.6M-3 18.2v.6"/>`+txt('5cm',-5.5,18,'middle','lb s',.45);
+  el.innerHTML=o;
+  /* 手のひら：画面 x=a, y=-d。奥行き p */
+  el=$('hp');vb=[-12,-21,24,31];setVB(el,vb);o=grid('gp',vb,1);
+  o+=`<path class="sk" d="${poly([[-4.0,15],[-3.0,0],[3.0,0],[4.0,15]],false)}"/>`;
+  o+=`<g style="opacity:.55">${boneLine([[-2.4,15],[-2.4,1.2]],.9)}</g>`+boneLine([[1.6,15],[1.6,.9]],1.05);
+  o+=drawHand(H,q=>[q[0],-q[1]],q=>q[2]);
+  o+=jt([0,0],.4)+txt('親指 →',11.5,-19.6,'end','lb s',.45)+txt('前腕',0,8.5,'middle','lb s',.45);
+  el.innerHTML=o;
+  $('hgO').textContent=Math.round(S.g*100)+'%';$('hiO').textContent=Math.round(S.i*100)+'%';
+  $('htO').textContent=Math.round(S.t*100)+'%'+(S.t<.2?'（開く）':S.t<.75&&S.t>.3?'（そろえる）':S.t>.85?'（巻く）':'');
+  $('wfO').textContent=S.wf<0?`反らす ${-S.wf}°`:S.wf>0?`曲げる ${S.wf}°`:'まっすぐ';
+  $('wdO').textContent=S.dv<0?`小指側へ ${-S.dv}°`:S.dv>0?`親指側へ ${S.dv}°`:'まっすぐ';
+  $('stO').textContent=H.st;
+  $('ixO').textContent=H.fingers[0].ang.map(a=>a.toFixed(0)+'°').join(' / ');$('mxO').textContent=H.fingers[1].ang.map(a=>a.toFixed(0)+'°').join(' / ');
+  document.querySelectorAll('.btns button').forEach(b=>b.setAttribute('aria-pressed','false'));
+}
+const PRE={fist:[100,100,100,0,0],open:[0,0,0,0,0],shuto:[0,0,50,0,-10],shotei:[30,30,50,-65,0],ippon:[100,0,100,0,0]};
+document.querySelectorAll('.btns button').forEach(b=>b.addEventListener('click',()=>{const v=PRE[b.dataset.p];['hg','hi','ht','wf','wd'].forEach((id,i)=>$(id).value=v[i]);redrawHand();b.setAttribute('aria-pressed','true');}));
+function redrawHand(){drawHandViews();drawArm();}
+
+/* 正拳突き：引き手（肩を後ろ・肘を曲げ・手のひら上）→ 突き終わり */
+function punch(){const t=+$('pu').value/100,e2=sm(t);
+  $('sh').value=Math.round(li(-35,85,e2));$('el').value=Math.round(li(125,0,e2));
+  $('pr').value=Math.round(t<.6?-85:li(-85,80,sm((t-.6)/.4)));
+  $('puO').textContent=t===0?'引き手':t===1?'突き終わり':Math.round(t*100)+'%';drawArm();drawTwist();}
+$('pu').addEventListener('input',punch);
+['sh','el'].forEach(id=>$(id).addEventListener('input',drawArm));
+$('pr').addEventListener('input',drawTwist);
+['hg','hi','ht','wf','wd'].forEach(id=>$(id).addEventListener('input',redrawHand));
+document.querySelectorAll('input[name=ord]').forEach(r=>r.addEventListener('change',redrawHand));
+document.querySelectorAll('input[name=gm]').forEach(r=>r.addEventListener('change',()=>{drawArm();drawTwist();}));
+punch();drawHandViews();document.querySelector('.btns button[data-p=fist]').setAttribute('aria-pressed','true');
+}
+</script>
+</body></html>
