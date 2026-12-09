@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>肉のパーツ</title>
+<meta name="claude:search" content="全身の骨格に、肉を「骨に付ける硬い部品」として付け替えるページ。胴（男性ふつう・六つに割れた腹筋の防弾チョッキ型・胸のふくらみが一つにつながった女性型）、上腕・前腕・太もも・すねを部品ごとに選べる。背骨が曲がると胴の輪が椎骨について曲がり、前腕は橈骨のねじれについて回る。同じ形がそのままTシャツの布の当たり形状になり、体型に合わせて型紙の胸囲と袖幅を決めて着せられる。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 製図の注記。短く言い切る。全身骨格・Tシャツの続きとして同じ色と書体。
+   IDEA: 美術用のデッサン人形。骨の上に、はめ込み式の硬い部品を付け替える。
+   PICTURE: 画面の大半を占める3D。部品は粘土色、色分けすると継ぎ目が見える。右に部品の選択と寸法。
+   COLOUR: 白い方眼と墨。肉は粘土色、部品の色分けは胴 朱・上腕 青・前腕 緑・太もも 橙・すね 青緑。布は紫。
+   TYPE: Zen Kaku Gothic New。
+   LAYOUT: ノートPCは左に図・右に操作盤。760px以下は図が上、操作盤が下。 */
+:root{color-scheme:light dark;
+--bg:light-dark(#fbfbf9,#111518);--ink:light-dark(#1b2126,#e6e9eb);--mute:light-dark(#5b646b,#9aa4ab);
+--line:light-dark(#e3e0d8,#2a323a);--panel:light-dark(#ffffff,#161b1f);
+--red:light-dark(#d4372c,#ff6e60);--cloth:light-dark(#7a3fc0,#c3a2ff);--clay:light-dark(#d6b394,#c9a587);
+--pT:light-dark(#d4372c,#ff6e60);--pU:light-dark(#2459c4,#7da6ff);--pF:light-dark(#2f8a2f,#7fd77f);--pH:light-dark(#c06a00,#ffb05a);--pS:light-dark(#0f7d70,#4fcdb8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",sans-serif;overflow-x:clip}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 380px;grid-template-rows:auto minmax(0,1fr);height:100%}
+header{grid-column:1/-1;padding:12px max(2vw,16px) 10px;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 18px}
+h1{font-size:clamp(22px,2.4vw,30px);line-height:1.1;font-weight:900;margin:0;letter-spacing:-.01em}
+header p{margin:0;color:var(--mute);font-size:14px;max-width:62em}
+.stage{position:relative;min-height:340px;background:var(--bg)}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.views{position:absolute;left:12px;top:12px;display:flex;flex-wrap:wrap;gap:6px;z-index:2}
+.views button{background:color-mix(in srgb,var(--panel) 88%,transparent);min-height:36px;font-size:13px}
+.read{position:absolute;left:12px;bottom:12px;right:12px;display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;z-index:2;pointer-events:none}
+.read span{background:color-mix(in srgb,var(--panel) 85%,transparent);padding:3px 8px;border-radius:6px}
+aside{border-left:1px solid var(--line);background:var(--panel);overflow-y:auto;padding:14px 16px 24px}
+h2{font-size:15px;font-weight:900;margin:16px 0 6px;padding-top:12px;border-top:2px solid var(--ink)}
+h2:first-child{margin-top:0}
+button,select{font:inherit;font-size:14px;min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);cursor:pointer}
+button:hover,select:hover{border-color:var(--ink)}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+button[aria-pressed=true]{border-color:var(--cloth);box-shadow:inset 0 0 0 1px var(--cloth);color:var(--cloth);font-weight:700}
+.row{display:flex;flex-wrap:wrap;gap:6px}
+.slot{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:6px;align-items:center;margin-top:6px}
+.slot label{font-size:14px;font-weight:700;display:flex;align-items:center;gap:6px}
+.slot i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.ctl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;align-items:center;margin-top:4px}
+.ctl label{font-size:14px;font-weight:700}
+.ctl output{font-variant-numeric:tabular-nums;white-space:nowrap;font-size:14px}
+.ctl input{grid-column:1/-1;width:100%;height:34px;accent-color:var(--cloth);margin:0}
+.chk{display:flex;align-items:center;gap:8px;min-height:36px;font-size:14px;cursor:pointer}
+.chk input{width:18px;height:18px;accent-color:var(--cloth)}
+.note{color:var(--mute);font-size:13px;margin:8px 0 0}
+table{border-collapse:collapse;width:100%;font-size:13px;margin-top:4px}
+th,td{padding:4px 4px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+th:first-child,td:first-child{text-align:left;white-space:normal}
+th{font-weight:700;color:var(--mute)}
+.load{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);font-size:14px}
+@media(max-width:760px){
+.app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 62svh auto;height:auto}
+aside{border-left:0;border-top:1px solid var(--line);overflow:visible}
+}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/","body":"../fullbody/body.js","tshirt/":"../tshirt/"}}</script>
+</head>
+<body>
+<div class="app">
+<header>
+<h1>肉のパーツ</h1>
+<p>肉を「厚み」ではなく、骨に付ける硬い部品にしました。胴・上腕・前腕・太もも・すねを付け替えて体型を変えます。どの部品も骨の軸に沿った輪の積み重ねで、輪の形の表がそのまま布の当たり形状になります。継ぎ目は服で隠れる前提で、部品どうしを少し重ねただけです。</p>
+</header>
+<div class="stage" id="stage">
+<div class="views" id="camv" role="group" aria-label="視点"><button data-v="frontq" aria-pressed="true">斜め前</button><button data-v="front">正面</button><button data-v="side">側面</button><button data-v="back">背面</button><button data-v="top">上</button></div>
+<div class="load" id="load">3Dを読み込み中…</div>
+<div class="read" id="read"></div>
+</div>
+<aside>
+<h2>体型（まとめて付け替え）</h2>
+<div class="row" id="presets"></div>
+<h2>部品ごとに選ぶ</h2>
+<div id="slots"></div>
+<p class="note">胴は首の付け根まで一つの部品です。背骨の椎骨ごとに輪が付いているので、前かがみやひねりでは曲がりますが、輪の形（腹筋の割れ目や胸のふくらみ）は崩れません。前腕は手首側ほど橈骨のねじれについて回ります。</p>
+
+<h2>着せる</h2>
+<label class="chk"><input type="checkbox" id="wear">Tシャツを着せる（布）</label>
+<button id="resew" style="margin-top:4px" hidden>縫い直す（最初から垂らす）</button>
+<p class="note" id="wearN">Tシャツの布は、肉の部品の表面に当たって垂れます（前の版の楕円とカプセルの当たり形状の代わり）。型紙の胸囲と袖幅は、いま付けている部品を測って決めます（胸囲＋ゆとり12cm）。</p>
+
+<h2>動かす</h2>
+<div id="bctls"></div>
+<div class="row" id="anims" style="margin-top:8px"><button data-a="arms">腕を上げ下げ</button><button data-a="twist">体をひねる</button><button data-a="bow">前かがみ</button><button data-a="squat">しゃがむ</button><button data-a="flexEl">肘を曲げて腕をひねる</button><button data-a="">止める</button></div>
+
+<h2>表示</h2>
+<label class="chk"><input type="checkbox" id="showBone" checked>骨格を表示</label>
+<label class="chk"><input type="checkbox" id="ghost">肉を半透明にする（骨を透かす）</label>
+<label class="chk"><input type="checkbox" id="tint">部品ごとに色分け（継ぎ目を見る）</label>
+<label class="chk"><input type="checkbox" id="wire">輪（当たり形状の網目）を表示</label>
+
+<h2>測った寸法（cm）</h2>
+<table id="measT"><thead><tr><th>寸法</th><th>周り</th></tr></thead><tbody></tbody></table>
+<p class="note">立ち姿で、部品の輪の周の長さを測った値です。Tシャツの型紙はこの胸囲に合わせます。</p>
+</aside>
+</div>
+<script type="module" src="./app.js"></script>
+</body>
+</html>
