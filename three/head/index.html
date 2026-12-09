@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>頭：仮面と頭カバー</title>
+<meta name="claude:search" content="頭を、取り替えられる二つの殻に分けた3Dモデル。仮面は顔・耳の前・頬骨・下顎まるごとで、表情は上半分（眉・目）と下半分（口）を別々に差し替え、口の形ごとに下顎の骨が回る。頭カバーは耳を含む頭蓋の残りで、地肌・短髪・帽子を付け替える。継ぎ目は生え際ともみあげ。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 製図の注記。短く言い切る。2D設計図の続きとして同じ色と書体。
+   IDEA: 床に立つ全身の骨格模型。朱の鉛筆で服の掛かる線と当てる面を引いたもの。
+   PICTURE: 画面の大半を占める3Dの全身骨格。右に操作盤。
+   COLOUR: 白い方眼と墨。鎖骨は青、肩甲骨は緑、稜線は朱、胸プレートは紫。
+   TYPE: Zen Kaku Gothic New。
+   LAYOUT: ノートPCは左に模型・右に操作盤。720px以下は模型が上、操作盤が下。 */
+:root{color-scheme:light dark;
+--bg:light-dark(#fbfbf9,#111518);--ink:light-dark(#1b2126,#e6e9eb);--mute:light-dark(#5b646b,#9aa4ab);
+--line:light-dark(#e3e0d8,#2a323a);--panel:light-dark(#ffffff,#161b1f);--grid:light-dark(#d9d5cb,#2a333a);
+--clav:light-dark(#2459c4,#7da6ff);--scap:light-dark(#0f7d70,#4fcdb8);--red:light-dark(#d4372c,#ff6e60);--cloth:light-dark(#7a3fc0,#c3a2ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",sans-serif;overflow-x:clip}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 360px;grid-template-rows:auto minmax(0,1fr);height:100%}
+header{grid-column:1/-1;padding:12px max(2vw,16px) 10px;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 18px}
+h1{font-size:clamp(22px,2.4vw,30px);line-height:1.1;font-weight:900;margin:0;letter-spacing:-.01em}
+header p{margin:0;color:var(--mute);font-size:14px;max-width:60em}
+.stage{position:relative;min-height:340px;background:var(--bg)}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.lab{font-size:13px;line-height:1.2;padding:2px 6px;border-radius:4px;background:color-mix(in srgb,var(--panel) 82%,transparent);color:var(--ink);white-space:nowrap;pointer-events:none}
+.lab.r{color:var(--red);font-weight:700}.lab.c{color:var(--clav);font-weight:700}.lab.s{color:var(--scap);font-weight:700}
+.views{position:absolute;left:12px;top:12px;display:flex;flex-wrap:wrap;gap:6px;z-index:2}
+.read{position:absolute;left:12px;bottom:12px;right:12px;display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;z-index:2;pointer-events:none}
+.read span{background:color-mix(in srgb,var(--panel) 85%,transparent);padding:3px 8px;border-radius:6px;white-space:nowrap}
+.read b{font-variant-numeric:tabular-nums}
+aside{border-left:1px solid var(--line);background:var(--panel);overflow-y:auto;padding:14px 16px 24px}
+h2{font-size:15px;font-weight:900;margin:16px 0 6px;padding-top:12px;border-top:2px solid var(--ink)}
+h2:first-child{margin-top:0}
+.btns{display:flex;flex-wrap:wrap;gap:6px}
+button{font:inherit;font-size:14px;min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--ink)}button:focus-visible,input:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+button[aria-pressed=true]{border-color:var(--red);box-shadow:inset 0 0 0 1px var(--red);color:var(--red);font-weight:700}
+.views button{background:color-mix(in srgb,var(--panel) 88%,transparent);min-height:36px;font-size:13px}
+.ctl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;align-items:center;margin-top:4px}
+.ctl label{font-size:14px;font-weight:700}
+.ctl output{font-variant-numeric:tabular-nums;white-space:nowrap;font-size:14px}
+.ctl input{grid-column:1/-1;width:100%;height:34px;accent-color:var(--red);margin:0}
+.chk{display:flex;align-items:center;gap:8px;min-height:36px;font-size:14px;cursor:pointer}
+.chk input{width:18px;height:18px;accent-color:var(--red)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg label{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 10px;border:1px solid var(--line);border-radius:8px;font-size:14px;cursor:pointer}
+.seg label:has(input:checked){border-color:var(--cloth);box-shadow:inset 0 0 0 1px var(--cloth)}
+.seg input{accent-color:var(--cloth)}
+.note{color:var(--mute);font-size:13px;margin:8px 0 0}
+.key{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;margin-top:6px}
+.key i{display:inline-block;width:18px;height:4px;border-radius:2px;vertical-align:middle;margin-right:5px}
+#err{color:var(--red)}
+.load{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);font-size:14px}
+@media(max-width:760px){
+.app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 58svh auto;height:auto}
+aside{border-left:0;border-top:1px solid var(--line);overflow:visible}
+.read{font-size:12px}.read span{white-space:normal}
+}
+.tabs{display:flex;gap:6px;margin:2px 0 4px}
+.tabs label{flex:1;justify-content:center}
+details{margin-top:4px}summary{cursor:pointer;font-size:14px;font-weight:700;min-height:36px;display:flex;align-items:center}
+.warn{color:var(--red);font-weight:700}
+.slot{margin-top:8px}.slotname{font-size:14px;font-weight:700;margin-bottom:4px}
+.slot .seg label{min-height:36px;padding:0 9px}
+.exp{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+<h1>頭：仮面と頭カバー</h1>
+<p>頭の外側を二つの殻に分けました。<b style="color:var(--scap)">仮面</b>は顔・耳の前・頬骨・下顎まるごと。<b style="color:var(--cloth)">頭カバー</b>は耳を含む頭蓋の残り。継ぎ目（朱）は生え際ともみあげ、首の上の輪（青）は前半分が仮面、後ろ半分が頭カバーの縁です。</p>
+</header>
+<div class="stage" id="stage">
+<div class="load" id="load">3Dを読み込み中…</div>
+<div class="views" role="group" aria-label="視点">
+<button data-v="face" aria-pressed="true">顔</button><button data-v="faceq">斜め</button><button data-v="side">横</button><button data-v="back">後ろ</button><button data-v="full">全身</button>
+</div>
+<div class="read" aria-live="off">
+<span>上半分 <b id="rU"></b></span><span>下半分 <b id="rL"></b></span><span>下顎 <b id="rJ"></b></span>
+<span>継ぎ目のずれ <b id="rS"></b></span><span>顎の下の移動 <b id="rR"></b></span>
+</div>
+</div>
+<aside>
+<h2>表情</h2>
+<div class="exp" id="presets">
+<button data-p="normal,close">無表情</button><button data-p="smile,smile">笑う</button><button data-p="wide,o">驚く</button><button data-p="closed,close">目を閉じる</button><button data-p="normal,a">「あ」</button>
+</div>
+<div class="slot"><div class="slotname">上半分（眉・目）</div><div class="seg" id="upper" role="radiogroup" aria-label="上半分"></div></div>
+<div class="slot"><div class="slotname">下半分（口）。口の形ごとに下顎の角度が決まっている</div><div class="seg" id="lower" role="radiogroup" aria-label="下半分"></div></div>
+<div class="ctl"><label for="blink">まばたき（モーフ）</label><output id="blinkO"></output><input type="range" id="blink" min="0" max="100" step="1" value="0"></div>
+
+<h2>頭カバー</h2>
+<div class="seg" id="cover" role="radiogroup" aria-label="頭カバー"></div>
+<p class="note">どれも継ぎ目の線は同じなので、どの仮面とも組み合わせられます。地肌の頭カバーは、仮面の下へ1cmの隠れしろを差し込んでいます。</p>
+
+<h2>動かしてみる</h2>
+<div class="btns" id="anims">
+<button data-a="talk">話す（こんにちは）</button><button data-a="look">首を振りながら話す</button><button data-a="blinkA">まばたき</button><button data-a="">止める</button>
+</div>
+<div id="g-neck"></div>
+
+<h2>表示</h2>
+<label class="chk"><input type="checkbox" id="seam" checked>継ぎ目（朱）と首の上の輪（青）</label>
+<label class="chk"><input type="checkbox" id="split" checked>上下の分け目（緑の点線）</label>
+<div class="ctl"><label for="explode">殻を離して見る</label><output id="explodeO"></output><input type="range" id="explode" min="0" max="100" step="1" value="0"></div>
+<p class="note">仮面は頂点ごとに、頭蓋と下顎の二つの骨へ重み（0〜1）で付いています。口の幅の中は口の線で切れていて（上唇は頭蓋、下唇は下顎）、外の頬は高さに応じて途中までついて行きます。継ぎ目は顎関節のすぐそばなので、口を大きく開けてもほとんど動きません。</p>
+<p class="note">顔の模様（眉・目・唇）は、仮面の面に貼った絵です。上半分と下半分を別々に描き替えるのが「差し替え」。まばたきだけは量1つで閉じます。</p>
+<p class="note" id="err" hidden></p>
+</aside>
+</div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/","body":"../fullbody/body.js"}}</script>
+<script type="module" src="./app.js"></script>
+</body>
+</html>

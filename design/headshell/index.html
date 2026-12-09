@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>頭の設計図 2：仮面と頭カバー</title>
+<meta name="claude:search" content="頭の外側を、取り替えられる二つの殻（顔と下顎を含む仮面、耳を含む頭カバー）に分ける2Dの設計図。継ぎ目の位置、口の開閉での動き、表情の差し替え方、取り付けと差し替えの約束、決めたいことをまとめている。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 製図の注記。短く言い切る、落ち着いた解剖の説明。
+   IDEA: 方眼紙に描いた頭蓋骨の製図。朱の鉛筆で「皮膚のすぐ下の骨の稜線」を引く。
+   PICTURE: 正面・側面・上面の頭蓋骨。側面はうなずきと口の開閉、上面は首の回旋をスライダーで動かす。
+   COLOUR and TYPE: 白い方眼と墨線。頭蓋は骨色、下顎は緑、軟骨は琥珀、関節は青、稜線は朱。Zen Kaku Gothic New。
+   LAYOUT: 図が先、要点は図の下。図→表→決めたいこと。720px以下は1列。 */
+:root{color-scheme:light dark;
+--bg:light-dark(#fbfbf9,#111518);--ink:light-dark(#1b2126,#e6e9eb);--mute:light-dark(#5b646b,#9aa4ab);
+--bone:light-dark(#efeae0,#252b30);--bone2:light-dark(#e0d9ca,#343c43);--rib:light-dark(#9a9284,#7f888f);
+--clav:light-dark(#2459c4,#7da6ff);--scap:light-dark(#0f7d70,#4fcdb8);--scapf:light-dark(#d3ede7,#173a35);
+--red:light-dark(#d4372c,#ff6e60);--line:light-dark(#e3e0d8,#222a30);--cloth:light-dark(#7a3fc0,#c3a2ff);--clothf:light-dark(rgba(122,63,192,.12),rgba(195,162,255,.14));--panel:light-dark(#ffffff,#161b1f);--cart:light-dark(#b8700c,#f0b545);--covf:light-dark(#efe6fa,#2b2338);--hair:light-dark(#4a3426,#c9a487);--hairf:light-dark(#8a6a52,#5e4636);--capf:light-dark(#c9d6ea,#2c3a52)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(30px,4.4vw,48px);line-height:1.1;font-weight:900;margin:0 0 14px;text-wrap:balance}
+h2{font-size:clamp(22px,2.6vw,30px);line-height:1.2;font-weight:900;margin:0 0 18px;text-wrap:balance}
+.lede{font-size:17px;max-width:46em;margin:0 0 14px}
+.note{color:var(--mute);font-size:14px;margin:8px 0 0}
+.red{color:var(--red)}
+.toc{display:flex;gap:8px;flex-wrap:nowrap;padding:4px 0}
+.toc a{flex:none;color:var(--ink);text-decoration:none;border:1px solid var(--line);border-radius:99px;padding:8px 14px;font-size:14px;background:var(--panel)}
+.toc a:focus-visible,.toc a:hover{border-color:var(--red)}
+@media(min-width:900px){.toc{position:sticky;top:0;z-index:2;background:var(--bg)}}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(16px,3vw,36px);align-items:start}
+@media(max-width:720px){.two{grid-template-columns:minmax(0,1fr)}}
+figure{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px}
+figcaption{font-size:14px;color:var(--mute);margin-top:8px;line-height:1.6}
+figcaption b{color:var(--ink)}
+.dg{width:100%;height:auto;display:block}
+.ctl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;margin-top:8px}
+.ctl label{font-weight:700;font-size:15px}
+.ctl input{grid-column:1/-1;width:100%;height:44px;accent-color:var(--red)}
+.ctl output{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:700}
+.rd-out{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;margin:4px 0 0;padding:0;list-style:none}
+.rd-out li{white-space:nowrap}.rd-out b{font-variant-numeric:tabular-nums}
+.pts{margin:22px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px 28px}
+.pts li{border-top:2px solid var(--ink);padding-top:8px;font-size:15px}
+.pts li b{display:block;margin-bottom:2px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:10px 10px;border-bottom:1px solid var(--line)}
+th{font-size:13px;color:var(--mute);font-weight:700;border-bottom:2px solid var(--ink)}
+td:first-child{font-weight:700}
+td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;margin:12px 0 0}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{display:inline-block;width:22px;height:4px;border-radius:2px}
+.tree{font-size:15px;margin:18px 0 0;padding:14px 16px;background:var(--panel);border:1px solid var(--line);border-radius:10px}
+.tree p{margin:4px 0}
+.tree .k{color:var(--mute);font-size:13px}
+/* svg parts */
+.dg text{font-family:inherit}
+.lb{font-size:1.4px;fill:var(--ink)}.lb.s{font-size:1.15px;fill:var(--mute)}
+.ld{stroke:var(--mute);stroke-width:.06}.dt{fill:var(--ink)}
+.gr{fill:none;stroke:var(--line);stroke-width:.06}.mk{fill:var(--ink)}
+.cg{fill:var(--bone)}.ol{fill:none;stroke:var(--ink);stroke-width:.14;stroke-linejoin:round}
+.bn{fill:var(--bone2);stroke:var(--ink);stroke-width:.12;stroke-linejoin:round}
+.rb{fill:none;stroke:var(--rib);stroke-width:.55;stroke-linecap:round}
+.cl{fill:none;stroke:var(--clav);stroke-width:.9;stroke-linecap:round}
+.jt{fill:var(--clav)}
+.sc{fill:var(--scapf);stroke:var(--scap);stroke-width:.16;stroke-linejoin:round}
+.scl{fill:none;stroke:var(--scap);stroke-width:.55;stroke-linecap:round;stroke-linejoin:round}
+.gh{opacity:.4;stroke-dasharray:.5 .4}
+.rdl{fill:none;stroke:var(--red);stroke-width:.5;stroke-linecap:round;stroke-linejoin:round}
+.rdd{fill:none;stroke:var(--red);stroke-width:.35;stroke-dasharray:.7 .5;stroke-linecap:round}
+.rp{fill:var(--panel);stroke:var(--red);stroke-width:.25}
+.hm{fill:var(--bone);stroke:var(--ink);stroke-width:.12}
+.dsh{fill:none;stroke:var(--mute);stroke-width:.1;stroke-dasharray:.6 .5}
+.ar{fill:none;stroke:var(--ink);stroke-width:.12}
+.spn{fill:none;stroke:var(--ink);stroke-width:.7;stroke-linecap:round}
+.spi{fill:none;stroke:var(--bone2);stroke-width:.45;stroke-linecap:round}
+.cgt{fill:var(--bone);opacity:.85}
+.lbP{font-size:2.3px;fill:var(--ink)}.lbP.s{fill:var(--mute)}.lbP.b{font-size:2.8px;font-weight:700}
+.msh{fill:url(#tri);opacity:.5}.msl{fill:none;stroke:var(--rib);stroke-width:.06}
+.sm{fill:none;stroke:var(--ink);stroke-width:.32;stroke-linejoin:round}.ct{fill:none;stroke:var(--ink);stroke-width:.14}
+.tg{fill:var(--panel);stroke:var(--ink);stroke-width:.18}
+.px{fill:var(--bone);stroke:var(--mute);stroke-width:.14}.pxl{fill:none;stroke:var(--mute);stroke-width:1.1;stroke-linecap:round}
+.clo{fill:none;stroke:var(--cloth);stroke-width:.4;stroke-linejoin:round;stroke-linecap:round}
+.tn{fill:none;stroke:var(--red);stroke-width:.65;stroke-linecap:round}
+.sd{fill:var(--cloth)}.clf{fill:var(--clothf);stroke:var(--cloth);stroke-width:.25;stroke-linejoin:round}
+.fd{fill:none;stroke:var(--cloth);stroke-width:.16}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.seg label{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:8px;font-size:14px;cursor:pointer}
+.seg label:has(input:checked){border-color:var(--cloth);box-shadow:inset 0 0 0 1px var(--cloth)}
+.seg input{accent-color:var(--cloth)}
+pre,.scroll{overflow-x:auto}.scroll a{flex:none}code{overflow-wrap:anywhere}html{scroll-padding-top:72px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font-weight:400}.stack td:empty{display:none}}
+.cart{fill:light-dark(rgba(192,122,18,.16),rgba(240,181,69,.16));stroke:var(--cart);stroke-width:.14;stroke-linejoin:round}
+.cartd{fill:none;stroke:var(--cart);stroke-width:.16;stroke-dasharray:.45 .3}
+.skin{fill:none;stroke:var(--mute);stroke-width:.13;stroke-dasharray:.35 .3}
+.tth{fill:var(--panel);stroke:var(--ink);stroke-width:.07}
+.cav{fill:var(--line);stroke:var(--ink);stroke-width:.12;stroke-linejoin:round}
+.jw{fill:var(--scapf);stroke:var(--scap);stroke-width:.16;stroke-linejoin:round}
+.mus{fill:none;stroke:var(--rib);stroke-width:.6;stroke-linecap:round;opacity:.45}
+.nk{fill:none;stroke:var(--mute);stroke-width:.14}
+.sk{fill:var(--bone);stroke:var(--ink);stroke-width:.14;stroke-linejoin:round}
+.lbH{font-size:1.05px;fill:var(--ink)}.lbH.s{fill:var(--mute)}
+ol.q{margin:18px 0 0;padding-left:1.4em;display:grid;gap:16px}ol.q li{padding-left:.3em}ol.q b{display:block}ol.q .rec{display:block;color:var(--mute);font-size:14px;margin-top:4px}
+.msk{fill:var(--scapf);stroke:var(--scap);stroke-width:.2;stroke-linejoin:round}
+.cov{fill:var(--covf);stroke:var(--cloth);stroke-width:.2;stroke-linejoin:round}
+.hair{fill:var(--hairf);stroke:var(--hair);stroke-width:.18;stroke-linejoin:round}
+.capf{fill:var(--capf);stroke:var(--ink);stroke-width:.16;stroke-linejoin:round}
+.flap{fill:none;stroke:var(--cloth);stroke-width:.14;stroke-dasharray:.35 .25}
+.seam{fill:none;stroke:var(--red);stroke-width:.32;stroke-dasharray:.6 .35;stroke-linecap:round}
+.ring{fill:none;stroke:var(--clav);stroke-width:.3;stroke-dasharray:.25 .3;stroke-linecap:round}
+.ghost{opacity:.28}
+.mouth{fill:var(--ink);opacity:.75}
+.ft{fill:none;stroke:var(--ink);stroke-width:.2;stroke-linecap:round;stroke-linejoin:round}
+.spl{fill:none;stroke:var(--scap);stroke-width:.14;stroke-dasharray:.4 .3}
+.earc{fill:var(--covf);stroke:var(--cloth);stroke-width:.16}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
+
+<header class="band"><div class="wrap">
+<h1>頭の設計図 2：仮面と頭カバー</h1>
+<p class="lede">頭の外側を、取り替えられる二つの殻に分けます。<b style="color:var(--scap)">仮面</b>は顔全体で、耳の前・頬骨・<b>下顎まるごと</b>を含みます。しゃべる・表情は全部ここ。<b style="color:var(--cloth)">頭カバー</b>は耳を含む頭蓋の残りで、地肌・髪・カツラ・帽子のどれもこの一枠に入ります。二つの境目（<b class="red">朱の点線</b>）は生え際ともみあげに沿わせ、髪や帽子で隠れる場所に置きます。</p>
+<nav class="toc scroll" aria-label="目次"><a href="#split">1 二つの殻</a><a href="#seam">2 継ぎ目</a><a href="#face">3 表情</a><a href="#mount">4 取り付けと差し替え</a><a href="#acc">5 今の小物との関係</a><a href="#q">6 決めたいこと</a></nav>
+<div class="legend"><span><i class="sw" style="background:var(--scap)"></i>仮面（顔＋下顎）</span><span><i class="sw" style="background:var(--cloth)"></i>頭カバー（耳を含む）</span><span><i class="sw" style="background:var(--red)"></i>仮面と頭カバーの継ぎ目</span><span><i class="sw" style="background:var(--clav)"></i>首の上の輪（首の筒がつながる所）</span><span><i class="sw" style="background:var(--bone2);height:10px"></i>頭蓋骨・下顎（透かし）</span></div>
+<p class="note">座標と寸法は<a href="../head/">頭の設計図</a>と同じです（耳の穴が原点、フランクフルト平面が水平、成人男性、方眼2cm）。まだ設計の段階で、3Dは作っていません。</p>
+</div></header>
+
+<section class="band" id="split" style="padding-top:0"><div class="wrap">
+<h2>1. 二つの殻：下顎は仮面、耳は頭カバー</h2>
+<div class="two">
+<figure><svg id="sv" class="dg" role="img" aria-label="側面図。顔は右向き。緑の仮面が額の生え際から顎の下までを覆い、耳の前と下顎を含む。紫の頭カバーが頭頂・後頭・耳を覆う。朱の点線が二つの境目で、生え際からもみあげを通って耳たぶの下まで。青い点線は首の上の輪。スライダーで口を開けると、仮面の下半分が下顎と一緒に回り、頬は途中まで追従する。"></svg>
+<div class="ctl"><label for="jaw">口を開ける</label><output id="jawO" for="jaw"></output><input type="range" id="jaw" min="0" max="28" step="1" value="0"></div>
+<div class="seg" role="radiogroup" aria-label="頭カバーの種類"><label><input type="radio" name="cov" value="skin">地肌</label><label><input type="radio" name="cov" value="short" checked>短髪</label><label><input type="radio" name="cov" value="long">長髪</label><label><input type="radio" name="cov" value="cap">帽子＋短髪</label></div>
+<ul class="rd-out"><li>前歯の開き <b id="gapO"></b></li><li>仮面と頭カバーの境目のずれ <b id="seamO"></b></li><li>顎の下（首の上の輪）の移動 <b id="ringO"></b></li></ul>
+<figcaption><b>側面。</b>仮面は、上半分が頭蓋に、下半分が下顎に付きます。頬はその間で、途中まで下顎について行きます。継ぎ目は顎関節のすぐそばを通るので、口を大きく開けてもほとんどずれません。</figcaption></figure>
+<figure><svg id="fv" class="dg" role="img" aria-label="正面図。緑の仮面が顔の正面全体と顎の下までを覆い、左右の端は耳のすぐ前のもみあげの線。紫の頭カバーが頭頂と両側の耳。仮面の目の下を横切る緑の点線は、表情を上半分と下半分で差し替える場合の分け目。"></svg>
+<div class="seg" role="radiogroup" aria-label="表情"><label><input type="radio" name="exp" value="0" checked>無表情</label><label><input type="radio" name="exp" value="1">あ</label><label><input type="radio" name="exp" value="2">笑う</label><label><input type="radio" name="exp" value="3">驚く</label><label><input type="radio" name="exp" value="4">目を閉じる</label></div>
+<ul class="rd-out"><li>上半分 <b id="upO"></b></li><li>下半分 <b id="loO"></b></li><li>下顎の回転 <b id="jbO"></b></li></ul>
+<figcaption><b>正面。</b>表情は「上半分（眉・目）」「下半分（口）」「下顎の角度」の三つの組み合わせ。頭カバーの種類は側面図の選択と同じものを表示します。</figcaption></figure>
+</div>
+<ul class="pts">
+<li><b>仮面＝しゃべる・表情をつくる部品のすべて。</b>額、眉、目、鼻、頬骨、口、下顎、顎の下まで。表情で動く所は全部この中にあるので、表情の仕事は仮面だけで完結します。</li>
+<li><b>頭カバー＝表情で動かない所のすべて。</b>頭頂、側頭、後頭、耳。地肌でも髪でも帽子でも、形が違うだけで同じ「頭蓋にかぶせる殻」です。耳をこちらに入れたので、長い髪は耳ごと置き換えられます。</li>
+<li><b>首は二つの殻の下の縁につながる。</b>首の上の輪は前半分（耳たぶの下→下顎の後ろ縁→顎の下）が仮面の縁、後ろ半分（耳の後ろ→うなじ）が頭カバーの縁。口を開けると前半分が下顎と一緒に下がり、首の筒が伸びて追従します。</li>
+<li><b>三つの部品が出会う点は耳たぶの下。</b>仮面・頭カバー・首の三つの境目が一点（乳様突起の前）に集まります。ここは耳たぶの影で、髪・襟・耳飾りでも隠れやすい場所です。</li>
+</ul>
+</div></section>
+
+<section class="band" id="seam" style="padding-top:0"><div class="wrap">
+<h2>2. 継ぎ目：動かない所に置き、隠れる所を通す</h2>
+<table class="stack">
+<thead><tr><th>区間</th><th>どこを通るか</th><th>何で隠れるか</th><th>動いたとき</th></tr></thead>
+<tbody>
+<tr><td>額の生え際</td><td>眉の上約7cm、額の丸みが頭頂へ曲がる所</td><td>前髪、帽子のつば・鉢巻。地肌なら同じ肌色で合わせる</td><td>両方とも頭蓋に付くので、ずれない</td></tr>
+<tr><td>こめかみ〜もみあげ</td><td>生え際の角（そり込み）から耳の前へ下りる</td><td>もみあげ、横の髪</td><td>ずれない</td></tr>
+<tr><td>耳の前〜耳たぶの下</td><td>耳珠（耳の穴の前の出っ張り）のすぐ前</td><td>耳そのものの影、髪</td><td>顎関節のすぐ上を通るので、口を最大に開けても約0.1cmしかずれない。頭カバー側に1cmの「隠れしろ」を作り、仮面の下に差し込む</td></tr>
+<tr><td>耳たぶの下〜下顎の後ろ縁〜顎の下</td><td>仮面と首の境目（首の上の輪の前半分）</td><td>首の筒が続いているので、継ぎ目ではなく「つながり」</td><td>口を開けると顎の下が数cm動く。首の筒の上端が仮面の縁に付いて伸びる</td></tr>
+<tr><td>耳の後ろ〜うなじ</td><td>頭カバーと首の境目（首の上の輪の後ろ半分）</td><td>後ろ髪、襟</td><td>頭蓋に付くので、首を曲げたときだけ首の筒が伸び縮みする</td></tr>
+</tbody></table>
+<p class="note">肝心なのは、継ぎ目のうち仮面と頭カバーの間の部分（上の三行）がすべて頭蓋の上にあることです。どちらも同じ骨に乗っているので、首を振っても、口を開けても、二つの殻は離れません。動く境目は全部「首とのつながり」の側に寄せました。</p>
+</div></section>
+
+<section class="band" id="face" style="padding-top:0"><div class="wrap">
+<h2>3. 表情：差し替えと動きの分担</h2>
+<div class="two">
+<table class="stack">
+<thead><tr><th>やり方</th><th>中身</th><th>向いているもの</th></tr></thead>
+<tbody>
+<tr><td>A 仮面ごと差し替え</td><td>表情ごとに一枚の仮面。差し替えるだけ</td><td>能面のような、決まった表情を見せる場面</td></tr>
+<tr><td>B 上下に分けて差し替え</td><td>上半分（眉・目）と下半分（口）を別々に差し替える。8種×8種で64通り</td><td>会話。口の形（あいうえお＋閉じ）と目の表情を別々に選べる</td></tr>
+<tr><td>C 仮面の中を動かす</td><td>まぶた・眉・口角を少しずつ変形させる（モーフ）</td><td>まばたき、なめらかな笑顔への変化</td></tr>
+<tr><td>下顎（どのやり方でも）</td><td>骨として回す。仮面の下半分と顎の下はこれに付いて動く</td><td>口の開き、食いしばり。首の見え方が自然になる</td></tr>
+</tbody></table>
+<ul class="pts" style="margin-top:0">
+<li><b>おすすめは B＋下顎の骨。</b>口の形には、それに合う下顎の角度を一緒に持たせます（「あ」なら約22°）。差し替えた瞬間に下顎の骨もその角度へ動くので、顎の下と首が口の形とずれません。</li>
+<li><b>上下の分け目は目の下。</b>正面図の緑の点線です。ストップモーション人形のアニメーションでも、顔を目のあたりで上下に分けて差し替える方法が実際に使われています。分け目は仮面の内側の線なので、髪で隠す必要はありません（同じ形の縁で合わせるだけ）。</li>
+<li><b>まばたきだけは C。</b>差し替えでも作れますが、まぶたを閉じる量1つを持たせると、どの上半分の仮面でもまばたきできます。</li>
+</ul>
+</div>
+</div></section>
+
+<section class="band" id="mount" style="padding-top:0"><div class="wrap">
+<h2>4. 取り付けと差し替え：継ぎ目の線を「共通の規格」にする</h2>
+<div class="two">
+<div class="tree">
+<p class="k">どの骨に付くか</p>
+<p><b>仮面</b>：上半分 → 頭蓋の骨／下半分 → 下顎の骨／頬 → 二つの間（重み 0〜1）</p>
+<p><b>頭カバー</b>：頭蓋の骨だけ（耳も含めて完全に固定）</p>
+<p><b>首の筒</b>：下の輪 → 胸郭、上の輪 → 前半分は仮面の縁、後ろ半分は頭カバーの縁</p>
+<p class="k" style="margin-top:12px">差し替えの約束</p>
+<p>継ぎ目の線を、頭の座標で決めた<b>固定の点列</b>（例：片側24点）にします。どの仮面もどの頭カバーも、縁はこの点列にぴったり合わせて作る。服の型紙で縫い目の長さを合わせるのと同じで、これを守れば、どの仮面とどの頭カバーでも組み合わせられます。</p>
+<p>首の上の輪も同じく固定の点列にして、首の筒の上端の頂点と一対一で対応させます。</p>
+</div>
+<table class="stack">
+<thead><tr><th>位置合わせの点</th><th>骨の位置</th><th>使う殻</th></tr></thead>
+<tbody>
+<tr><td>鼻根</td><td>眉間の下</td><td>仮面（上半分）</td></tr>
+<tr><td>左右の頬骨</td><td>目の下の外側</td><td>仮面（上半分）</td></tr>
+<tr><td>左右の顎関節</td><td>耳の穴の前</td><td>仮面（頬の回転の中心）</td></tr>
+<tr><td>おとがい</td><td>顎先</td><td>仮面（下半分）</td></tr>
+<tr><td>頭頂</td><td>頭蓋のてっぺん</td><td>頭カバー</td></tr>
+<tr><td>左右の耳の付け根</td><td>耳の穴の上</td><td>頭カバー（耳の位置）</td></tr>
+<tr><td>外後頭隆起</td><td>後頭の出っ張り</td><td>頭カバー（うなじの縁）</td></tr>
+</tbody></table>
+</div>
+<p class="note">顔の幅・頭の大きさの個人差は、骨（頭蓋）の寸法を変えて、仮面と頭カバーをその点に合わせて伸縮させます。殻そのものは「標準の頭」に合わせて一つずつ作れば足ります。</p>
+</div></section>
+
+<section class="band" id="acc" style="padding-top:0"><div class="wrap">
+<h2>5. 今の小物（three/accessories）との関係</h2>
+<table class="stack">
+<thead><tr><th>今あるもの</th><th>新しい分け方での置き場所</th></tr></thead>
+<tbody>
+<tr><td>髪の殻</td><td>頭カバーの一種（短髪）。生え際の縁を継ぎ目の点列に合わせ直す</td></tr>
+<tr><td>キャップ・ニット帽・鉢巻</td><td>「帽子＋髪」の頭カバー。帽子の下からのぞく髪も同じ殻に含める</td></tr>
+<tr><td>目元の仮面・顔全体の仮面・口元のマスク</td><td>名前は同じ「仮面」でも別物で、顔の仮面の上に重ねる小物。今と同じく顔の骨の面から作り、口元のマスクは下顎に付いて動く</td></tr>
+<tr><td>（新しく）眼鏡</td><td>鼻根（仮面）と耳の付け根（頭カバー）にまたがるが、両方とも頭蓋の上なので、頭蓋の骨に直接付ければよい</td></tr>
+</tbody></table>
+</div></section>
+
+<section class="band" id="q" style="padding-top:0"><div class="wrap">
+<h2>6. 決めたいこと</h2>
+<p class="lede">3Dに組む前に相談したい点です。それぞれ私のおすすめを添えています。</p>
+<ol class="q">
+<li><b>額の継ぎ目の高さは？</b>（a）生え際（図のとおり）、（b）眉のすぐ上（帽子・鉢巻で必ず隠れる高さ）。<span class="rec">おすすめは（a）。額は表情（眉を上げたときのしわ）に関わるので仮面に入れたい。地肌の頭カバーでは継ぎ目が見えやすいので、同じ肌色と同じ面の向きで合わせます。</span></li>
+<li><b>帽子と髪は重ねる？一体にする？</b>（a）「帽子＋髪」を一つの頭カバーとして作る、（b）髪の頭カバーの上に帽子を重ね、帽子が髪を押しつぶす。<span class="rec">おすすめは最初は（a）。重ねると髪と帽子の当たり判定が要ります。組み合わせの数だけ殻を作る手間はありますが、まずは確実です。</span></li>
+<li><b>表情のやり方は？</b>3章のA・B・C。<span class="rec">おすすめは B（上下に分けて差し替え）＋下顎の骨＋まばたきだけ C。</span></li>
+<li><b>目は？</b>（a）目を仮面に描く（上半分の差し替えで目の形が変わる）、（b）眼球を入れて視線を動かす。<span class="rec">おすすめは最初は（a）。視線は後から、上半分の仮面に目の穴を開けて眼球を入れれば足せます。</span></li>
+<li><b>長い髪は？</b>（a）頭カバーの硬い殻のまま、（b）後ろ髪だけ布として垂らす。<span class="rec">おすすめは（a）から。（b）にするときも、頭カバーの縁から垂らせばシャツの袖と同じ仕組みで作れます。</span></li>
+<li><b>最初に作る組み合わせは？</b><span class="rec">おすすめは「無表情・あ・笑う」の仮面3種（上下分割）と、「地肌・短髪・帽子」の頭カバー3種。これで差し替えと継ぎ目の隠れ方が両方確かめられます。</span></li>
+</ol>
+</div></section>
+
+<script>
+{
+const f2=n=>(+n).toFixed(2), pt=p=>f2(p[0])+' '+f2(p[1]), D=Math.PI/180;
+const add=(a,b)=>[a[0]+b[0],a[1]+b[1]], sub=(a,b)=>[a[0]-b[0],a[1]-b[1]], mul=(a,k)=>[a[0]*k,a[1]*k];
+const rot=(p,a)=>[p[0]*Math.cos(a)-p[1]*Math.sin(a),p[0]*Math.sin(a)+p[1]*Math.cos(a)];
+const fx=P=>P.map(p=>[-p[0],p[1]]), lerp2=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
+function cr(P,closed){const n=P.length,g=i=>closed?P[(i+n)%n]:P[Math.max(0,Math.min(n-1,i))];let d='M'+pt(P[0]);
+  for(let i=0;i<(closed?n:n-1);i++){const p0=g(i-1),p1=g(i),p2=g(i+1),p3=g(i+2);
+    d+='C'+pt([p1[0]+(p2[0]-p0[0])/6,p1[1]+(p2[1]-p0[1])/6])+' '+pt([p2[0]-(p3[0]-p1[0])/6,p2[1]-(p3[1]-p1[1])/6])+' '+pt(p2);}
+  return closed?d+'Z':d;}
+const poly=(P,closed)=>'M'+P.map(pt).join('L')+(closed?'Z':'');
+function lab(t,x,y,a,p,cls=''){
+  const sx=a==='end'?x+.3:a==='start'?x-.3:x, sy=y-.35;
+  return `<line class="ld" x1="${f2(sx)}" y1="${f2(sy)}" x2="${f2(p[0])}" y2="${f2(p[1])}" style="stroke-width:.05"/><circle class="dt" cx="${f2(p[0])}" cy="${f2(p[1])}" r=".2"/><text class="lbH ${cls}" x="${f2(x)}" y="${f2(y)}" text-anchor="${a}">${t}</text>`;}
+function grid(id,vb){const[x,y,w,h]=vb;return `<defs><pattern id="${id}" width="2" height="2" patternUnits="userSpaceOnUse"><path d="M2 0H0V2" class="gr" style="stroke-width:.04"/></pattern></defs><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#${id})"/>`;}
+const bar=(x,y)=>`<path class="ar" style="stroke-width:.09" d="M${x} ${y}h2M${x} ${y-.3}v.6M${x+2} ${y-.3}v.6"/><text class="lbH s" x="${x+1}" y="${y-.55}" text-anchor="middle">2cm</text>`;
+const txt=(t,x,y,a='start',c='lbH s')=>`<text class="${c}" x="${x}" y="${y}" text-anchor="${a}">${t}</text>`;
+const setVB=(el,vb)=>el.setAttribute('viewBox',vb.join(' '));
+const rp=(p,r=.32)=>`<circle class="rp" style="stroke-width:.16" cx="${f2(p[0])}" cy="${f2(p[1])}" r="${r}"/>`;
+const jt=(p,r=.34)=>`<circle class="jt" cx="${f2(p[0])}" cy="${f2(p[1])}" r="${r}"/>`;
+
+/* 頭の座標：耳の穴が原点、FHが水平、顔は+x、下が+y（頭の設計図と同じ） */
+const CRAN=[[9.8,-1.2],[10.5,-2.8],[10.3,-5],[9.4,-8],[7.4,-10.6],[4,-12.3],[0,-12.8],[-4,-12.1],[-7.2,-9.8],[-9.1,-6.2],[-9.4,-3],[-8.6,.2],[-7.3,1.8],[-5,2.9],[-2.6,3.6],[-1,3.8]];
+const FACE=[[1.5,3.4],[4,4.8],[5,5],[10.2,5],[10.6,3.9],[10.25,2.6],[11,1.3],[10.4,0]];
+const MAND=[[.6,.4],[1.2,0],[1.9,.4],[2,1.4],[2.7,2.4],[3.6,1.7],[4.1,1],[4.6,2.6],[5,4.6],[5.6,6],[9.9,6.3],[9.95,7.6],[9.9,8.6],[9.7,9.6],[9,10.4],[7,10.3],[3.5,9.2],[1.2,7.8],[.7,6.6],[.6,3.5],[.5,1.2]];
+const CC=[1.3,.6];
+function jawT(a){const t=Math.min(1,Math.max(0,(a-10)/18)),o=[1.4*t,.5*t];return{tf:p=>add(add(rot(sub(p,CC),a*D),CC),o),tr:`translate(${pt(o)}) rotate(${f2(a)} ${pt(CC)})`};}
+
+/* 継ぎ目（生え際 → もみあげ → 耳の前 → 耳たぶの下の三叉点）と、各点が下顎に付く重み */
+const SEAM=[[8.3,-10.6,0],[6.4,-10.2,0],[4.4,-9.3,0],[3.6,-7.4,0],[2.6,-5.6,0],[2.0,-3.2,0],[1.7,-.6,0],[1.1,1.6,.04],[.3,3.1,.12]];
+const TRI=[.3,3.1];
+/* 仮面の外形：生え際から顔の前を下り、口、顎、顎の下、下顎の後ろ縁を上って三叉点、継ぎ目を戻る */
+const MF=[[8.3,-10.6,0],[10,-8.4,0],[10.9,-5,0],[11,-2.8,0],[10.4,-1,0],[11.2,.8,0],[12.8,2.9,0],[13.4,3.8,0],[12.9,4.4,0],[11.6,4.8,0],[11.9,5.6,0],[11.75,6.12,0],
+  [10.2,6.2,.5],
+  [11.7,6.3,1],[11.8,7.3,1],[11,8.3,1],[11,9.4,1],[10.5,10.9,1],[8.6,11.5,1],[5.5,11.3,1]];
+const RINGF=[[5.5,11.3,1],[3.3,10.4,1],[1.3,9.0,.95],[.5,7,.8],[.2,5,.5],[.3,3.1,.12]];
+const RINGB=[[.3,3.1],[-.6,3.8],[-2.6,4.0],[-5.5,3.4],[-7.9,2.4]];
+const CTOP=[[8.3,-10.6],[6.9,-11.8],[4.2,-12.9],[-1.2,-13.4],[-5,-12.7],[-8,-10.2],[-9.9,-6.3],[-10.1,-3],[-9.2,.4],[-7.9,2.4]];
+const HOFF=[.3,.9,1.1,1.2,1.2,1.1,1.0,.9,.6,.3];
+const EAR=[[-.2,-4.4],[-1.8,-4.2],[-2.6,-2.2],[-2.2,.2],[-1.4,1.9],[-.6,2.2],[-.2,.8],[.4,-.8],[.6,-3]];
+const off=(P,O,c=[.5,-3])=>P.map((p,i)=>{const d=sub(p,c),l=Math.hypot(...d);return add(p,mul(d,O[i]/l));});
+
+const cov=()=>document.querySelector('input[name=cov]:checked').value;
+const EXP=[{n:'無表情',u:'普通の目',l:'閉じた口',b:0,e:1,m:'n',a:0},{n:'あ',u:'普通の目',l:'「あ」の口',b:0,e:1,m:'a',a:20},{n:'笑う',u:'笑い目',l:'笑い口',b:.15,e:'s',m:'s',a:4},{n:'驚く',u:'見開き＋眉上げ',l:'「お」の口',b:.8,e:1.3,m:'o',a:13},{n:'目を閉じる',u:'閉じ目',l:'閉じた口',b:0,e:0,m:'n',a:0}];
+const exp=()=>EXP[+document.querySelector('input[name=exp]:checked').value];
+
+/* ================= 図1 側面 ================= */
+function drawSide(){
+  const vb=[-28,-17,60,38], el=document.getElementById('sv'); setVB(el,vb);
+  const a=+document.getElementById('jaw').value, J=jawT(a), B=p=>lerp2([p[0],p[1]],J.tf(p),p[2]||0), c=cov();
+  let s=grid('g1',vb);
+  /* 首（筒の外形だけ） */
+  const thr=B(RINGF[0]);
+  s+=`<path class="nk" d="M${pt(thr)}Q${pt([6.4,14])} ${pt([6.2,20])}"/><path class="nk" d="M-7.9 2.4Q-6.8 9 -6.6 20"/>`;
+  s+=`<path class="mus" d="M-1 4.2Q1.8 11 4.6 20"/>`;
+  /* 頭カバー（地肌の層）＋仮面の下に差し込む隠れしろ */
+  const flap=SEAM.slice().reverse().map(p=>[p[0]+1,p[1]+(p[1]<-8?.8:0)]);
+  const CB=[...CTOP,...RINGB.slice(1).reverse(),TRI,...flap.slice(1)];
+  s+=`<path class="cov" d="${cr(CB,true)}"/>`;
+  s+=`<path class="flap" d="${cr(flap)}"/>`;
+  /* 髪 */
+  if(c==='short'||c==='cap'){const T=off(CTOP,HOFF);s+=`<path class="hair" d="${cr([...T,[-5.5,3.6],[-2.6,4.2],[-.6,4.0],[.9,1.6],[1.9,-.6],[2.2,-3.2],[2.8,-5.6],[3.7,-7.5],[4.5,-9.4],[6.4,-10.3]],true)}"/>`;}
+  if(c!=='long') s+=`<path class="earc" d="${cr(EAR,true)}"/><path class="flap" d="M-.9 -2.6Q-1.9 -1.6 -1 .6"/>`;
+  /* 透かしの頭蓋と下顎 */
+  s+=`<g class="ghost"><path class="sk" d="${cr(CRAN)}L${FACE.map(pt).join('L')}Z"/><g transform="${J.tr}"><path class="jw" d="${cr(MAND,true)}"/></g></g>`;
+  /* 口の中 */
+  s+=`<path class="mouth" d="${poly([B(MF[11]),B(MF[12]),B(MF[13]),B([12.6,6.25,.5])],true)}"/>`;
+  /* 仮面 */
+  const MP=[...MF,...RINGF.slice(1),...SEAM.slice(0,-1).reverse().slice(0,-1)].map(B);
+  s+=`<path class="msk" style="fill-opacity:.93" d="${cr(MP,true)}"/>`;
+  s+=`<g class="ghost"><path class="sk" style="fill:none" d="${cr(CRAN.slice(0,5))}"/><g transform="${J.tr}"><path class="jw" style="fill:none" d="${cr(MAND,true)}"/></g></g>`;
+  /* 頬：下顎に付く部分の境（重み0.1→0.5） */
+  const CH=[[1.6,.6,.08],[4,2.6,.25],[7,4.6,.4],[10.2,6.2,.5]].map(B);
+  s+=`<path class="spl" d="${cr(CH)}"/>`;
+  /* 目と眉（形の目安） */
+  s+=`<path class="ft" d="M9.2 -1.9Q10 -2.5 10.5 -1.6M9.3 -1.3Q10 -.9 10.4 -1.4"/><path class="ft" d="M8.4 -3.8Q9.8 -4.6 11 -3.6"/>`;
+  /* 継ぎ目と首の上の輪 */
+  s+=`<path class="seam" d="${cr(SEAM.map(B))}"/>`;
+  s+=`<path class="ring" d="${cr(RINGF.map(B))}"/><path class="ring" d="${cr(RINGB)}"/>`;
+  /* 長髪・帽子は仮面の上に */
+  if(c==='long'){const T=off(CTOP,HOFF);s+=`<path class="hair" d="${cr([...T.slice(0,8),[-10.6,1],[-10.4,7],[-9.6,13],[-6,14.4],[-2,13.8],[.6,12.4],[1.5,8],[1.7,4],[2.3,-.5],[2.8,-4],[3.7,-7.5],[4.5,-9.4],[6.4,-10.3]],true)}"/>`;
+    s+=`<path class="ft" style="stroke:var(--hair);stroke-width:.12" d="M-6 -11Q-9.6 -2 -8 13M-2 -12.5Q-5 0 -3.6 13.4M1.4 -9Q-.6 2 .4 12"/>`;}
+  if(c==='cap'){const D2=off(CTOP.slice(1,8),[1.7,1.9,2,2,1.9,1.7,1.4]);
+    s+=`<path class="capf" d="${cr([[10.5,-8.1],...D2,[-10.6,-5],[-5,-5.7],[1,-6.8],[6.4,-7.7]],true)}"/>`;
+    s+=`<path class="capf" d="${cr([[10.2,-8.2],[13.5,-8.3],[16,-7.4],[15.6,-6.9],[12.6,-7.1],[10.5,-7.4]],true)}"/>`;}
+  s+=jt(CC,.3)+rp(B(SEAM[8]),.38);
+  /* ラベル */
+  const R=15.5, L=-12;
+  s+=lab('継ぎ目（額の生え際）',R,-15.2,'start',B(SEAM[0]))+lab('仮面（顔＋下顎）',R,-11.6,'start',[10.4,-5])
+   +lab('仮面の上半分（頭蓋に付く）',R,-8.6,'start',[8.6,-1.2])+lab('口',R,-5.6,'start',B([11.2,6.2,.5]))+lab('頬（下顎に途中まで付く）',R,-2.6,'start',CH[2])
+   +lab('仮面の下半分（下顎に付く）',R,1,'start',B([9,9.6,1]))+lab('首の上の輪・前半分',R,6,'start',B(RINGF[1]))+lab('＝仮面の下の縁',R,7.6,'start',B(RINGF[1]),'s')+lab('首の筒',R,14,'start',[6.3,15]);
+  s+=lab(c==='cap'?'頭カバー（帽子＋髪）':c==='long'?'頭カバー（長髪）':c==='short'?'頭カバー（短髪）':'頭カバー（地肌）',L,-15.2,'end',[-4,-12.8])
+   +lab('もみあげ',L,-11.4,'end',B(SEAM[4]))+lab('隠れしろ 1cm（仮面の下）',L,-8.4,'end',[2.9,-2.6]);
+  if(c!=='long') s+=lab('耳（頭カバーに含む）',L,-5.4,'end',[-2.2,-2]);
+  s+=lab('顎関節',L,-2.4,'end',CC)+lab('三つの境目が出会う点',L,1.6,'end',B(SEAM[8]))+lab('（仮面・頭カバー・首）',L,3.1,'end',B(SEAM[8]),'s')
+   +lab('首の上の輪・後ろ半分',L,7,'end',RINGB[3])+lab('＝頭カバーの下の縁',L,8.6,'end',RINGB[3],'s');
+  s+=txt('前 →',31,19.5,'end','lbH')+bar(-27,19.5);
+  el.innerHTML=s;
+  const up=[10.3,6], lo=J.tf([9.95,6.05]), gap=Math.max(0,Math.hypot(...sub(lo,up))-.07);
+  const sm=Math.max(...SEAM.map(p=>Math.hypot(...sub(B(p),p))));
+  document.getElementById('jawO').textContent=a===0?'閉じる':'回転 '+a+'°';
+  document.getElementById('gapO').textContent=gap.toFixed(1)+'cm';
+  document.getElementById('seamO').textContent=sm.toFixed(1)+'cm';
+  document.getElementById('ringO').textContent=Math.hypot(...sub(B(RINGF[0]),RINGF[0])).toFixed(1)+'cm';
+}
+
+/* ================= 図2 正面 ================= */
+const MFR=[[0,-9.6,0],[2.8,-9.4,0],[4.9,-8.7,0],[6.2,-7.4,0],[6.9,-5.2,0],[7.1,-2.5,0],[7.2,.2,0],[7.3,2.4,.12],[7.1,4.6,.5],[6.6,7.2,.85],[5,9.3,1],[2.6,10.8,1],[0,11.3,1]];
+const EARF=[[7.3,-3.4],[8.4,-3.9],[8.9,-1.8],[8.4,1.3],[7.6,2.0],[7.1,0]];
+const sym=R=>{const r=R.slice(1,-1);return[...R,...fx(r).reverse()];};
+function drawFront(){
+  const vb=[-24,-17,48,34], el=document.getElementById('fv'); setVB(el,vb);
+  const E=exp(), J=jawT(E.a), drop=J.tf([9.6,9.8])[1]-9.8, c=cov();
+  const B=p=>[p[0],p[1]+drop*(p[2]||0)];
+  let s=grid('g2',vb);
+  /* 首 */
+  s+=`<path class="nk" d="M5.4 ${f2(8.6+drop*.85)}Q5.4 13 6.2 18M-5.4 ${f2(8.6+drop*.85)}Q-5.4 13 -6.2 18"/>`;
+  /* 頭カバー */
+  const CF=[[0,-13.4],[3.9,-13],[6.7,-11.3],[8.2,-8],[8.3,-5.3],[7.9,-2.6],[7.7,0],[7.5,3]];
+  s+=`<path class="cov" d="${cr([...CF,...fx(CF).reverse()],true)}"/>`;
+  const HR=[[0,-14.5],[4.3,-14],[7.5,-12],[9.1,-8.4],[9.2,-5],[8.4,-3.4],[7.15,-2.6]], HL=[[6.9,-5.2],[6.2,-7.4],[4.9,-8.7],[2.8,-9.4]];
+  const hairP=O=>cr([...O,...HL,[0,-9.6],...fx(HL).reverse(),...fx(O).reverse().slice(0,-1)],true);
+  if(c==='short'||c==='cap') s+=`<path class="hair" d="${hairP(HR)}"/>`;
+  if(c!=='long') s+=`<path class="earc" d="${cr(EARF,true)}"/><path class="earc" d="${cr(fx(EARF),true)}"/>`;
+  /* 仮面 */
+  s+=`<path class="msk" style="fill-opacity:.93" d="${cr(sym(MFR).map(B),true)}"/>`;
+  /* 上下の分け目 */
+  s+=`<path class="spl" d="M-7.15 .7Q0 1.3 7.15 .7"/>`;
+  /* 顔の部品（右半分を描いて鏡写し） */
+  let f='';
+  const by=-3.6-E.b;
+  f+=`<path class="ft" d="M1.5 ${f2(by+.1)}Q3.4 ${f2(by-.7-E.b*.3)} 5.3 ${f2(by+.3)}"/>`;
+  if(E.e==='s') f+=`<path class="ft" d="M1.9 -1.1Q3.2 -2.3 4.5 -1.1"/>`;
+  else if(E.e===0) f+=`<path class="ft" d="M1.9 -1.3Q3.2 -.85 4.5 -1.3"/>`;
+  else {const k=E.e; f+=`<path class="ft" d="M1.9 -1.35Q3.2 ${f2(-1.35-1.15*k)} 4.5 -1.35Q3.2 ${f2(-1.35+.65*k)} 1.9 -1.35Z" style="fill:var(--panel)"/><circle cx="3.2" cy="-1.5" r="${f2(.42+.05*k)}" fill="var(--ink)"/>`;}
+  f+=`<path class="ft" style="stroke-width:.14" d="M.45 -.6L.75 2.8Q1.6 3.6 .75 4.05Q.4 4.25 0 4.15"/>`;
+  s+=`<g id="ftR">${f}</g><use href="#ftR" transform="scale(-1 1)"/>`;
+  const ly=5.5, dl=drop*.6;
+  if(E.m==='n') s+=`<path class="ft" d="M-1.7 ${ly}Q0 ${ly+.25} 1.7 ${ly}"/>`;
+  if(E.m==='s') s+=`<path class="ft" d="M-2.2 ${ly-.5}Q0 ${f2(ly+1.1)} 2.2 ${ly-.5}"/>`;
+  if(E.m==='a') s+=`<path class="mouth" d="M-1.6 ${ly}Q0 ${ly-.5} 1.6 ${ly}Q0 ${f2(ly+dl*1.7)} -1.6 ${ly}Z"/>`;
+  if(E.m==='o') s+=`<ellipse class="mouth" cx="0" cy="${f2(ly+dl*.55)}" rx=".85" ry="${f2(.45+dl*.6)}"/>`;
+  /* 継ぎ目と首の上の輪 */
+  const SR=MFR.slice(0,8), RR=MFR.slice(7);
+  s+=`<path class="seam" d="${cr([...fx(SR).reverse(),...SR.slice(1)].map(B))}"/>`;
+  s+=`<path class="ring" d="${cr([...RR,...fx(RR).reverse().slice(1)].map(B))}"/>`;
+  /* 長髪・帽子 */
+  if(c==='long') s+=`<path class="hair" d="${hairP([[0,-14.5],[4.3,-14],[7.5,-12],[9.3,-8.4],[9.8,-4],[10,1],[10.2,7],[10,12.5],[8.6,13.2],[7.6,8],[7.4,3],[7.2,-2.6]])}"/>`;
+  if(c==='cap'){s+=`<path class="capf" d="${cr([[-9.2,-7.6],[-8.6,-11.6],[-5.2,-14.8],[0,-15.8],[5.2,-14.8],[8.6,-11.6],[9.2,-7.6],[0,-8.6]],true)}"/>`;
+    s+=`<path class="capf" d="M-9.4 -7.9C-6.5 -5.4 6.5 -5.4 9.4 -7.9C6.5 -7.1 -6.5 -7.1 -9.4 -7.9Z"/>`;}
+  s+=rp(B(MFR[7]),.36)+rp(B(fx([MFR[7]])[0].concat(MFR[7][2])),.36);
+  /* ラベル */
+  const R=11.5, L=-11.5;
+  s+=lab('継ぎ目（生え際）',R,-12.6,'start',B(MFR[2]))+lab('もみあげ（継ぎ目）',R,-8.6,'start',B(MFR[5]))+lab('耳（頭カバー）',R,-4.6,'start',[8.6,-1.5])
+   +lab('上下の分け目',R,-.6,'start',[6.6,.75])+lab('三つの境目の点',R,3.2,'start',B(MFR[7]))+lab('首の上の輪＝仮面の下の縁',R,10.4,'start',B(MFR[10]));
+  s+=lab('頭カバー',L,-14.4,'end',[-3,-12.6])+lab('眉（上半分）',L,-8.6,'end',[-3.4,by-.45])+lab('目（上半分）',L,-4.6,'end',[-3.2,-1.4])
+   +lab('仮面',L,-.6,'end',[-5.6,-5.6])+lab('口（下半分）',L,4.6,'end',[-1.3,ly])+lab('下顎（仮面の下半分）',L,10.4,'end',B([-4,9.9,1]));
+  s+=txt('右',-21,-15.5,'start','lbH')+txt('左',21,-15.5,'end','lbH')+bar(-21,16);
+  el.innerHTML=s;
+  document.getElementById('upO').textContent=E.u;document.getElementById('loO').textContent=E.l;document.getElementById('jbO').textContent=E.a+'°';
+}
+document.getElementById('jaw').addEventListener('input',drawSide);
+document.querySelectorAll('input[name=cov]').forEach(r=>r.addEventListener('change',()=>{drawSide();drawFront();}));
+document.querySelectorAll('input[name=exp]').forEach(r=>r.addEventListener('change',drawFront));
+drawSide();drawFront();
+}
+</script>
+</body></html>
