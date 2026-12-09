@@ -64,10 +64,14 @@ const clothG = new THREE.Group(); scene.add(clothG);
 let grid, W = null; // W = 着ている服
 
 function fleshMat(slot) {
-  const tint = $('tint').checked, ghost = $('ghost').checked;
-  return new THREE.MeshStandardMaterial({ color: new THREE.Color(css(tint ? TINT[slot] : '--clay')), roughness: .62, metalness: 0,
-    transparent: ghost, opacity: ghost ? .4 : 1, depthWrite: !ghost, side: THREE.FrontSide, wireframe: $('wire').checked });
+  const tint = $('tint').checked;
+  const m = new THREE.MeshStandardMaterial({ color: new THREE.Color(css(tint ? TINT[slot] : '--clay')), roughness: .62, metalness: 0, side: THREE.FrontSide, wireframe: $('wire').checked });
+  return clearMat(m);
 }
+// 透明度（%）：0 で不透明。薄くすると中の骨が透けて見える
+function clearMat(m) { const c = +$('clear').value / 100; m.transparent = c > 0; m.opacity = 1 - c; m.depthWrite = c < .3; m.needsUpdate = true; return m; }
+const syncClear = () => { $('clearO').textContent = $('clear').value + '%'; for (const k in F.mats) clearMat(F.mats[k]); };
+$('clear').addEventListener('input', syncClear);
 const restyle = () => { F.setMaterial(fleshMat); dressSoon(); };
 const theme = () => {
   scene.background = new THREE.Color(getComputedStyle(document.body).backgroundColor);
@@ -136,7 +140,7 @@ $('resew').onclick = () => dress();
 
 /* ---------- 表示 ---------- */
 $('showBone').onchange = () => { G.root.visible = $('showBone').checked; };
-$('ghost').onchange = $('tint').onchange = $('wire').onchange = () => F.setMaterial(fleshMat);
+$('tint').onchange = $('wire').onchange = () => F.setMaterial(fleshMat);
 const VIEWS = { frontq: [[150, 150, 260], [0, 100, 0]], front: [[0, 110, 360], [0, 98, 0]], side: [[360, 110, 0], [0, 98, 0]], back: [[0, 120, -360], [0, 98, 0]], top: [[0, 400, 60], [0, 100, 0]] };
 function view(k) { const [p, t] = VIEWS[k]; cam.position.set(...p); ctl.target.set(...t); document.querySelectorAll('#camv button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === k)); }
 document.querySelectorAll('#camv button').forEach(b => b.onclick = () => view(b.dataset.v));
@@ -145,7 +149,7 @@ view('frontq');
 const resize = () => { const w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); };
 new ResizeObserver(resize).observe(stage); resize();
 
-theme();
+theme(); syncClear();
 new MutationObserver(theme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', theme);
 applyPreset(new URLSearchParams(location.search).get('preset') || 'muscle');
