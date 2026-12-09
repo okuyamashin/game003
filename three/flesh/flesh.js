@@ -263,13 +263,13 @@ export function createFlesh(THREE, G) {
   let material = () => new THREE.MeshStandardMaterial({ color: 0xd9b89a, roughness: .62, metalness: 0 });
   function set(slot, kind) {
     for (const P of parts[slot] || []) { group.remove(P.mesh); P.geo.dispose(); }
-    parts[slot] = []; cur[slot] = kind;
+    parts[slot] = []; cur[slot] = kind; allP = null;
     if (kind === 'none') return;
     if (!mats[slot]) mats[slot] = material(slot);
     if (slot === 'torso') parts.torso = [makePart('torso', 0, buildTorso(kind), mats.torso)];
     else parts[slot] = [1, -1].map(s => makePart(slot, s, buildLimb(slot, kind, s), mats[slot]));
   }
-  const all = () => Object.values(parts).flat();
+  let allP = null; const all = () => allP || (allP = Object.values(parts).flat()); // 部品の一覧（付け替えるまで同じ）
   function update() {
     for (const P of all()) { P.rings.forEach(placeRing); writePart(P); P.geo.attributes.position.needsUpdate = true; P.geo.computeVertexNormals(); P.geo.computeBoundingSphere(); }
   }
@@ -313,7 +313,9 @@ export function createFlesh(THREE, G) {
       const Zx = s0.Z.x + (s1.Z.x - s0.Z.x) * t, Zy = s0.Z.y + (s1.Z.y - s0.Z.y) * t, Zz = s0.Z.z + (s1.Z.z - s0.Z.z) * t;
       const dx = x - cx, dy = y - cy, dz = z - cz, lx = dx * Xx + dy * Xy + dz * Xz, lz = dx * Zx + dy * Zy + dz * Zz;
       const rho = Math.sqrt(lx * lx + lz * lz);
-      if (rho > Math.max(s0.Rmax, s1.Rmax) + 3) { out.d = rho - Math.max(s0.Rmax, s1.Rmax); out.bi = t < .5 ? s0.bi : s1.bi; return true; }
+      if (rho > Math.max(s0.Rmax, s1.Rmax) + 3) { // 遠い点：向きは輪の中心からの放射
+        const ir = 1 / (rho || 1); out.d = rho - Math.max(s0.Rmax, s1.Rmax); out.bi = t < .5 ? s0.bi : s1.bi;
+        out.ox = (Xx * lx + Zx * lz) * ir; out.oy = (Xy * lx + Zy * lz) * ir; out.oz = (Xz * lx + Zz * lz) * ir; return true; }
       let u = Math.atan2(lx, lz) / (2 * Math.PI); u = (u + 1) % 1 * NA;
       const k = Math.floor(u) % NA, f = u - Math.floor(u), k1 = (k + 1) % NA;
       const R0 = s0.R[k] * (1 - f) + s0.R[k1] * f, R1 = s1.R[k] * (1 - f) + s1.R[k1] * f, R = R0 * (1 - t) + R1 * t;
@@ -341,6 +343,15 @@ export function createFlesh(THREE, G) {
         if (probe(P, x, y, z, hit) && hit.d < bd) { bd = hit.d; bi = hit.bi; }
       }
       return [bi, bd];
+    },
+    // いちばん近い部品の表面：out に骨の番号 bi・距離 d・外向き nx, ny, nz（重ねた服の内外を決めるのに使う）
+    surface(x, y, z, out) {
+      out.bi = -1; out.d = Infinity;
+      for (const P of all()) {
+        if ((x - P.bc.x) ** 2 + (y - P.bc.y) ** 2 + (z - P.bc.z) ** 2 > P.br2 + 400) continue;
+        if (probe(P, x, y, z, hit) && hit.d < out.d) { out.d = hit.d; out.bi = hit.bi; out.nx = hit.ox; out.ny = hit.oy; out.nz = hit.oz; }
+      }
+      return out;
     },
     // 内側への深さ（正＝中に入っている）
     depth(x, y, z) {

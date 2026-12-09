@@ -126,6 +126,8 @@ function backPanel(m, g, Y, F, X) {
 export function draft(input = {}) {
   const m = { ...DEFAULTS, ...input };
   const g = bodyGirths(m.muscle);
+  // 体の周りを外から渡せる（肉のパーツで測った値など）。渡さなければ骨格＋筋肉の厚みから
+  if (input.girths) for (const k in input.girths) if (g[k] && input.girths[k]) g[k] = { ...g[k], girth: input.girths[k] };
   const Y = { hip: -m.rise * .68, crotch: -m.rise, knee: -(m.waistH - 52), hem: -m.length };
   // わたり：前後の幅（ヒップ＋股の出）が太もも＋ゆとりに足りなければ、股の出を前4：後ろ6で広げる
   const H = g.hip.girth + m.easeH, short = Math.max(0, g.thigh.girth + m.easeT - (H / 2 + H / 16 + H / 8));
