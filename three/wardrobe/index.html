@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>着せ替え（一つの布の計算）</title>
+<meta name="claude:search" content="布の計算を一つにまとめ、服は型紙のデータ（型紙の片・寸法・縫い目・骨への留め方）だけで書く着せ替えのページ。同じ体（付け替えられる肉のパーツ）に、Tシャツ・長袖シャツ・ズボンを選んで何枚でも重ねて着せられ、重ねた服どうしは押し合う。シャツをズボンに入れる・出すも選べる。袖口の止まり、前腕のひねりへの袖口のつかみ、しゃがんでも絡みが残らない2段のリセットは、どの服でも同じ仕組みで働く。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 製図の注記。短く言い切る。肉のパーツ・Tシャツ・ズボンの続きとして同じ色と書体。
+   IDEA: 洋服だんす。服は型紙のデータだけ。同じ体に、選んだ服を重ねて着せる。
+   PICTURE: 画面の大半を占める3D。部品は粘土色、色分けすると継ぎ目が見える。右に部品の選択と寸法。
+   COLOUR: 白い方眼と墨。肉は粘土色、部品の色分けは胴 朱・上腕 青・前腕 緑・太もも 橙・すね 青緑。布は紫。
+   TYPE: Zen Kaku Gothic New。
+   LAYOUT: ノートPCは左に図・右に操作盤。760px以下は図が上、操作盤が下。 */
+:root{color-scheme:light dark;
+--bg:light-dark(#fbfbf9,#111518);--ink:light-dark(#1b2126,#e6e9eb);--mute:light-dark(#5b646b,#9aa4ab);
+--line:light-dark(#e3e0d8,#2a323a);--panel:light-dark(#ffffff,#161b1f);
+--red:light-dark(#d4372c,#ff6e60);--cloth:light-dark(#7a3fc0,#c3a2ff);--clay:light-dark(#d6b394,#c9a587);
+--c1:light-dark(#7a3fc0,#c3a2ff);--c2:light-dark(#2459c4,#7da6ff);--c3:light-dark(#2d5b52,#5fc2ae);
+--pT:light-dark(#d4372c,#ff6e60);--pU:light-dark(#2459c4,#7da6ff);--pF:light-dark(#2f8a2f,#7fd77f);--pH:light-dark(#c06a00,#ffb05a);--pS:light-dark(#0f7d70,#4fcdb8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",sans-serif;overflow-x:clip}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 380px;grid-template-rows:auto minmax(0,1fr);height:100%}
+header{grid-column:1/-1;padding:12px max(2vw,16px) 10px;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 18px}
+h1{font-size:clamp(22px,2.4vw,30px);line-height:1.1;font-weight:900;margin:0;letter-spacing:-.01em}
+header p{margin:0;color:var(--mute);font-size:14px;max-width:62em}
+.stage{position:relative;min-height:340px;background:var(--bg)}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.views{position:absolute;left:12px;top:12px;display:flex;flex-wrap:wrap;gap:6px;z-index:2}
+.views button{background:color-mix(in srgb,var(--panel) 88%,transparent);min-height:36px;font-size:13px}
+.read{position:absolute;left:12px;bottom:12px;right:12px;display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;z-index:2;pointer-events:none}
+.read span{background:color-mix(in srgb,var(--panel) 85%,transparent);padding:3px 8px;border-radius:6px}
+aside{border-left:1px solid var(--line);background:var(--panel);overflow-y:auto;padding:14px 16px 24px}
+h2{font-size:15px;font-weight:900;margin:16px 0 6px;padding-top:12px;border-top:2px solid var(--ink)}
+h2:first-child{margin-top:0}
+button,select{font:inherit;font-size:14px;min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);cursor:pointer}
+button:hover,select:hover{border-color:var(--ink)}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+button[aria-pressed=true]{border-color:var(--cloth);box-shadow:inset 0 0 0 1px var(--cloth);color:var(--cloth);font-weight:700}
+.row{display:flex;flex-wrap:wrap;gap:6px}
+.slot{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:6px;align-items:center;margin-top:6px}
+.slot label{font-size:14px;font-weight:700;display:flex;align-items:center;gap:6px}
+.slot i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.ctl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;align-items:center;margin-top:4px}
+.ctl label{font-size:14px;font-weight:700}
+.ctl output{font-variant-numeric:tabular-nums;white-space:nowrap;font-size:14px}
+.ctl input{grid-column:1/-1;width:100%;height:34px;accent-color:var(--cloth);margin:0}
+.chk{display:flex;align-items:center;gap:8px;min-height:36px;font-size:14px;cursor:pointer}
+.chk input{width:18px;height:18px;accent-color:var(--cloth)}
+.note{color:var(--mute);font-size:13px;margin:8px 0 0}
+table{border-collapse:collapse;width:100%;font-size:13px;margin-top:4px}
+th,td{padding:4px 4px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+th:first-child,td:first-child{text-align:left;white-space:normal}
+th{font-weight:700;color:var(--mute)}
+.load{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);font-size:14px}
+@media(max-width:760px){
+.app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 62svh auto;height:auto}
+aside{border-left:0;border-top:1px solid var(--line);overflow:visible}
+}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/","body":"../fullbody/body.js","pattern-core":"../tshirt/pattern.js"}}</script>
+</head>
+<body>
+<div class="app">
+<header>
+<h1>着せ替え</h1>
+<p>布の計算を一つにしました。服は型紙のデータ（型紙の片・寸法・縫い目・骨への留め方）だけで書き、どの服も同じ計算で縫って、同じ体（肉のパーツ）に着せます。重ねた服どうしは押し合い、下の服も上の服に押されます。</p>
+</header>
+<div class="stage" id="stage">
+<div class="views" id="camv" role="group" aria-label="視点"><button data-v="frontq" aria-pressed="true">斜め前</button><button data-v="front">正面</button><button data-v="side">側面</button><button data-v="back">背面</button><button data-v="top">上</button></div>
+<div class="load" id="load">3Dを読み込み中…</div>
+<div class="read" id="read"></div>
+</div>
+<aside>
+<h2>服を選ぶ</h2>
+<div id="clothes"></div>
+<label class="chk"><input type="checkbox" id="tuck">シャツをズボンに入れる</label>
+<p class="note" id="orderN"></p>
+<button id="resew" style="margin-top:4px">縫い直す（最初から垂らす）</button>
+<p class="note">服を変えると、全部の服をいっしょに縫い直します（腕を上げた姿で縫い、腕を下ろしながら垂らす）。型紙の寸法は体を測って決め、重ねる服は下の服のできあがりより一回り大きく引き直します。</p>
+
+<h2>体型</h2>
+<div class="row" id="presets"></div>
+
+<h2>動かす</h2>
+<div class="row" id="anims"><button data-a="arms">腕を上げ下げ</button><button data-a="elbow">肘を曲げる</button><button data-a="pron">前腕をひねる</button><button data-a="punch">構えて突く</button><button data-a="twist">体をひねる</button><button data-a="bow">前かがみ</button><button data-a="walk">歩く</button><button data-a="squat">しゃがむ</button><button data-a="">止める</button></div>
+<div id="bctls"></div>
+
+<h2>表示</h2>
+<label class="chk"><input type="checkbox" id="showBone">骨格を表示</label>
+<label class="chk"><input type="checkbox" id="showFlesh" checked>肉を表示</label>
+<div class="ctl"><label for="clear">肉の透明度</label><output id="clearO"></output><input type="range" id="clear" min="0" max="90" step="5" value="20"></div>
+<label class="chk"><input type="checkbox" id="wire">布の網目を表示</label>
+
+<h2>着ている服</h2>
+<table id="wornT"><thead><tr><th>服（下から）</th><th>点</th><th>伸び 99%</th><th>置き直し</th></tr></thead><tbody></tbody></table>
+<p class="note" id="wornN"></p>
+
+<h2>服の書き方</h2>
+<p class="note">服ひとつは、型紙（片・縫い目）に次を足したデータです。<b>留め方</b>：肩線を首の付け根から肩先の線に並べる／ウエストバンドを骨盤のまわりの輪に巻く。<b>巻き方</b>：縫う前に各片を胴・腰・腕・脚のどの筒に巻くか。<b>袖口</b>：手首から先へ出ない止まりと、前腕のひねりにつく範囲。<b>布の性質</b>：曲げやすさ、骨についていく割合。計算はこれ以外の服の区別を知りません。</p>
+</aside>
+</div>
+<script type="module" src="./app.js"></script>
+</body>
+</html>
