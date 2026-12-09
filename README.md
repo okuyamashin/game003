@@ -18,6 +18,7 @@ game002（一指組手）の延長ではなく、新しく作り直すプロジ�
 | --- | --- |
 | [design/upperbody/](design/upperbody/index.html) | 上半身骨格の設計図（2D）。肩甲骨・鎖骨・胸郭のハンガーと服の掛け方 |
 | [design/head/](design/head/index.html) | 頭の設計図（2D）。頭蓋・顎・首の関節 |
+| [design/headshell/](design/headshell/index.html) | 頭の設計図 2（2D）。顔＋下顎の仮面と、耳を含む頭カバーの二つの殻、継ぎ目、表情の差し替え |
 | [design/lowerbody/](design/lowerbody/index.html) | 腰から下の設計図（2D）。骨盤・脚・足、腰のハンガー、ズボン・スカート・袴 |
 | [design/arms/](design/arms/index.html) | 腕と手の設計図（2D）。前腕のねじれ、握り・人差し指・親指の3値の手、袖と袖口 |
 | [three/skeleton/](three/skeleton/index.html) | 上半身の幽霊 3D骨格。Three.js による骨格だけのモデル（`skel.js` がリグ本体） |
