@@ -489,5 +489,11 @@ export function createWardrobe(THREE, G, body) {
     initShape() { body.update(); for (const g of list) initShape(g); Mold = null; boneDelta(); },
     settle() { body.update(); for (const g of list) settle(g); },
     step, stretch, inside, redrape,
+    // GPU 版（gpu.js）が使う：1ステップの前準備（骨の変化・手首・ピンの位置）と、内部の値
+    gpu: {
+      prep() { body.update(); boneDelta(); W = { 1: body.wrist(1), [-1]: body.wrist(-1) }; for (const g of list) g.pins.forEach((pn, i) => pinPos(g, pn, g.pinT[i])); return { Dm, W }; },
+      skinTargets, bones, NB,
+      K: { MARGIN, THICK, LAYER, CELL, PULL, LOST, TETHER_EASE, CROSS_DELAY },
+    },
   };
 }
