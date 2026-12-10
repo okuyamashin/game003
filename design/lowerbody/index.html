@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>腰から下の設計図</title>
-<meta name="claude:search" content="腰から下（骨盤・腰椎・脚・足）の骨格を2Dで設計した製図風のページ。正面・側面・後面・上面の図をスライダーで動かし、骨盤の傾き、脚の開き、膝の曲げ、片脚立ち、歩くときのねじれを確かめられる。ズボン・スカート・袴のウエストが骨盤のどこに掛かり、どこで布が張るかも図と数値で示す。">
+<meta name="claude:search" content="腰から下（骨盤・腰椎・脚・足）の骨格を2Dで設計した製図風のページ。正面・側面・後面・上面の図をスライダーで動かし、骨盤の傾き、脚の開き、膝の曲げ、片脚立ち、歩くときのねじれを確かめられる。男女の違い（骨盤の幅・前傾・Q角・肩幅、腰で振る歩き方、コントラポスト）も1本のスライダーで比べられる。ズボン・スカート・袴のウエストが骨盤のどこに掛かり、どこで布が張るかも図と数値で示す。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;700;900&display=swap" rel="stylesheet">
@@ -41,6 +41,7 @@ figure{margin:0;background:var(--panel);border:1px solid var(--line);border-radi
 figcaption{font-size:14px;color:var(--mute);margin-top:8px;line-height:1.6}
 figcaption b{color:var(--ink)}
 .dg{width:100%;height:auto;display:block}
+.ctl[hidden]{display:none}
 .ctl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;margin-top:8px}
 .ctl label{font-weight:700;font-size:15px}
 .ctl input{grid-column:1/-1;width:100%;height:44px;accent-color:var(--red)}
@@ -68,6 +69,7 @@ td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
 .seg label{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:8px;font-size:14px;cursor:pointer;background:var(--panel)}
 .seg label:has(input:checked){border-color:var(--cloth);box-shadow:inset 0 0 0 1px var(--cloth)}
 .seg input{accent-color:var(--cloth)}
+.btn{min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);font:inherit;font-size:14px;font-weight:700;cursor:pointer}.btn:hover,.btn:focus-visible{border-color:var(--red)}
 .scroll{overflow-x:auto}html{scroll-padding-top:130px}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font-weight:400}.stack td:empty{display:none}}
 ol.q{margin:18px 0 0;padding-left:1.4em;display:grid;gap:16px}ol.q li{padding-left:.3em}ol.q b{display:block}ol.q .rec{display:block;color:var(--mute);font-size:14px;margin-top:4px}
@@ -106,7 +108,7 @@ ol.q{margin:18px 0 0;padding-left:1.4em;display:grid;gap:16px}ol.q li{padding-le
 </div></header>
 
 <div class="bar band" style="padding-top:0;padding-bottom:6px"><div class="wrap">
-<nav class="toc scroll" aria-label="目次"><a href="#front">1 正面</a><a href="#side">2 側面</a><a href="#mtp">2b 指の付け根</a><a href="#back">3 後面と上面</a><a href="#dof">4 関節と自由度</a><a href="#cloth">5 服の掛け方</a><a href="#size">6 寸法とつながり</a><a href="#q">7 決めたいこと</a></nav>
+<nav class="toc scroll" aria-label="目次"><a href="#front">1 正面</a><a href="#side">2 側面</a><a href="#mtp">2b 指の付け根</a><a href="#back">3 後面と上面</a><a href="#sex">3b 男女の違い</a><a href="#dof">4 関節と自由度</a><a href="#cloth">5 服の掛け方</a><a href="#size">6 寸法とつながり</a><a href="#q">7 決めたいこと</a></nav>
 <div class="seg" role="radiogroup" aria-label="着せる服"><span class="t">着せる服（全部の図に反映）</span>
 <label><input type="radio" name="gm" value="none">なし</label>
 <label><input type="radio" name="gm" value="pants" checked>ズボン</label>
@@ -210,6 +212,52 @@ ol.q{margin:18px 0 0;padding-left:1.4em;display:grid;gap:16px}ol.q li{padding-le
 </ul>
 </div></section>
 
+<section class="band" id="sex" style="padding-top:0"><div class="wrap">
+<h2>3b. 男女の違い：骨盤の形と、骨盤で歩くこと</h2>
+<p class="lede">部品は男女で共通のまま、<b>いくつかの値</b>だけを動かします。胸や顔と同じく、デッサン人形の程度の違いです。肉を女性にしても骨が男のままだと男に見えるので、まず骨盤と、骨盤の動かし方を変えます。下のスライダー1本で、この節の図が全部いっしょに動きます。薄い青の点線は男性の形です。</p>
+<div class="ctl" style="max-width:600px"><label for="sx">体つき（男 ⇄ 女）</label><output id="sxO" for="sx"></output><input type="range" id="sx" min="0" max="100" step="1" value="100"></div>
+<div class="two" style="margin-top:12px">
+<figure><svg id="xF" class="dg" role="img" aria-label="正面図。骨盤・脚・胸郭・肩・腕と皮膚の外形。スライダーを女性へ動かすと、股関節の間が広がり、骨盤が低く浅くなり、太ももが内向きに傾き、肩幅が狭くなる。男性の外形が点線で重なる。"></svg>
+<ul class="rd-out"><li>股関節の間 <b id="xHipO"></b></li><li>肩幅（肩峰の間） <b id="xShO"></b></li><li>肩÷ヒップ（皮膚の幅） <b id="xRatO"></b></li><li>太ももの傾き <b id="xFemO"></b></li><li>Q角の目安 <b id="xQO"></b></li><li>ウエスト÷ヒップ（周り） <b id="xWhO"></b></li></ul>
+<figcaption><b>正面。</b>体の右は図の左。膝の位置は男女でほぼ同じなので、股関節が外へ離れた分だけ、太ももが内向きに傾きます。</figcaption></figure>
+<figure><svg id="xS" class="dg" role="img" aria-label="側面図。右が前。女性へ動かすと骨盤が前へ傾き、腰の反りが深くなり、お尻が後ろへ出る。男性の外形が点線で重なる。"></svg>
+<ul class="rd-out"><li>骨盤の前傾 <b id="xTiO"></b></li><li>腰椎の前弯 <b id="xLoO"></b></li><li>お尻が後ろへ <b id="xBuO"></b></li></ul>
+<figcaption><b>側面（右が前）。</b>上半身はまっすぐのまま。骨盤だけが前へ傾き、腰椎がその分反って戻します。</figcaption></figure>
+</div>
+<ul class="pts">
+<li><b>① 股関節の間を広く。</b>約17.6cm → 約19.6cm。大転子（太ももの付け根の外の出っ張り）も外へ出て、腰の一番広い所が下（大転子の高さ）に来ます。</li>
+<li><b>② 骨盤を低く浅く。</b>骨盤の高さを約1割縮め、腸骨稜を下げます。肋骨との間が広がり、くびれが長く、はっきりします。</li>
+<li><b>③ 前傾を強く。</b>骨盤を約6°前へ。腰の反りが深くなり、お尻が後ろへ出ます。横から見たS字が一番変わる所です。</li>
+<li><b>④ 太ももを内向きに（Q角）。</b>膝の位置は変えずに股関節だけ離すので、太ももの傾きは①から自動で決まります。膝も少しだけ内へ寄せます。</li>
+<li><b>⑤ 肩幅との比。</b>肩峰の間を約39cm → 約35cm。肩とヒップの幅がほぼ同じになり、「逆三角形」が消えます。シルエットで一番効く値です。</li>
+<li><b>おまけ：肘の外反。</b>腕を下ろしたとき、前腕が外へ開く角度（約10° → 約16°）。腕が腰に当たらないよう体から少し離れます。</li>
+</ul>
+
+<div class="two" style="margin-top:34px">
+<figure><svg id="xG" class="dg" role="img" aria-label="後ろから見た全身の骨格。歩くと、立っている脚の側へ骨盤が横に移り、浮いた脚の側の腰が下がる。女性へ動かすと、骨盤の傾きと横の移動が大きくなり、足を置く幅が狭くなる。片足に体重をあずけて立つと、骨盤が傾き、肩は逆に傾く。"></svg>
+<div class="seg" role="radiogroup" aria-label="動き" style="margin-top:8px"><span class="t">動き</span>
+<label><input type="radio" name="gx" value="walk" checked>歩く</label>
+<label><input type="radio" name="gx" value="stand">片足に体重をあずけて立つ</label>
+<button type="button" id="xPlay" class="btn">▶ 歩かせる</button></div>
+<div class="ctl" id="xPhC"><label for="xPh">歩きの時刻（1歩きの周期）</label><output id="xPhO" for="xPh"></output><input type="range" id="xPh" min="0" max="100" step="1" value="25"></div>
+<div class="ctl" id="xCpC" hidden><label for="xCp">右脚に体重をあずける</label><output id="xCpO" for="xCp"></output><input type="range" id="xCp" min="0" max="100" step="1" value="100"></div>
+<ul class="rd-out"><li>骨盤の傾き <b id="xObO"></b></li><li>骨盤の横の移動 <b id="xShfO"></b></li><li>肩の傾き <b id="xStO"></b></li><li>足を置く幅 <b id="xSwO"></b></li></ul>
+<figcaption><b>後面。</b>体の右は図の右。服を選んでいると、ウエストと裾も骨盤と一緒に動きます。</figcaption></figure>
+<figure><svg id="xT" class="dg" role="img" aria-label="上から見た図。前が上。足あとの並びと、骨盤・胸郭・肩の向き。女性へ動かすと、足あとが一直線に近づき、骨盤の回りが大きく、胸郭の逆の回りが小さくなる。"></svg>
+<ul class="rd-out"><li>骨盤の回り <b id="xPrO"></b></li><li>胸郭の回り <b id="xTrO"></b></li></ul>
+<figcaption><b>上面（前が上、右は図の右）。</b>足あとと、骨盤（実線）・胸郭と肩（点線と青）の向き。</figcaption></figure>
+</div>
+<ul class="pts">
+<li><b>① 骨盤で振る。</b>片脚で立つ瞬間の骨盤の傾き（約5° → 約7.5°）と横の移動（約2cm → 約3.5cm）を大きく。男性は肩で振り、女性は腰で振る、の「腰」です。</li>
+<li><b>② 骨盤の回りは大きく、胸の逆回りは小さく。</b>骨盤 片側約4.5° → 約7.5°、胸郭 約7° → 約4.5°。上から見ると、ねじれの主役が胸から腰へ移ります。</li>
+<li><b>③ 足を一直線に近く置く。</b>左右の足の幅 約10cm → 約5.5cm。股関節が広いのに足は内に置くので、立っている脚が内へ傾き、それが①の横の移動を生みます。</li>
+<li><b>④ 立ち姿はコントラポスト。</b>片足に体重をあずけると、その側の腰が上がり、肩は逆に下がります。動いていない時の差が一番大きいので、待機ポーズに必ず入れたい動きです。</li>
+<li><b>やりすぎ注意。</b>値を大きくしすぎると、ファッションモデルの歩き方になります。スライダーの右端くらいが自然な範囲の上限の目安です。</li>
+<li><b>服で見ると：</b>ウエストの輪も裾も骨盤に付いているので、骨盤の揺れがそのままスカートの揺れになります。女性らしい服の動きは、布より先に骨盤から来ます。</li>
+</ul>
+<p class="note">数値は解剖学・歩行研究の平均的な目安を丸めたもので、個人差は大きいです。身長はそろえて（約175cm）比べています。</p>
+</div></section>
+
 <section class="band" id="dof" style="padding-top:0"><div class="wrap">
 <h2>4. 関節と自由度：骨盤から下は七つの関節</h2>
 <table class="stack">
@@ -297,7 +345,7 @@ ol.q{margin:18px 0 0;padding-left:1.4em;display:grid;gap:16px}ol.q li{padding-le
 <li><b>床との接触はどう扱う？</b><span class="rec">おすすめは、かかとが浮いたら母趾球を「その場で回れる一点」として扱うこと。足は滑らずに向きだけ変えられ、回し蹴りや向き直りの足さばきになります。かかとが着いたら、かかと・母趾球・小趾球の三点で固定します。</span></li>
 <li><b>お尻と太ももの肉はどう扱う？</b>上半身の胸の板と同じように、骨盤に付いた硬い殻と太もものカプセルで代用するか、柔らかく変形させるか。<span class="rec">おすすめは殻とカプセル。脚を上げたときに殻と太ももの間をなめらかにつなぐ（お尻の下のしわ）ところだけ工夫します。</span></li>
 <li><b>最初に着せる服は？</b><span class="rec">おすすめは、仕組みの確認にまずスカート（輪＋垂れる布だけで、上半身のTシャツと同じ作り）、本命は袴。袴は一指組手の武術の動きに合い、腰板・前紐・深い股と、この設計図の要素を全部使います。ズボンは股の縫い目が加わる分、最後でよいと思います。</span></li>
-<li><b>男女差は？</b>骨盤の幅と前後の深さ、股関節の間隔、太ももの骨の傾き（膝の内寄り）、ウエストの高さが主な違いです。<span class="rec">おすすめは胸・顔と同じく、この四つの値を切り替えるだけ。部品は共通にします。</span></li>
+<li><b>男女差は？</b>骨盤の幅と前後の深さ、股関節の間隔、太ももの骨の傾き（膝の内寄り）、ウエストの高さが主な違いです。<span class="rec">おすすめは胸・顔と同じく、部品は共通で値だけを変えること。男女を二択にせず、1本のスライダーで連続に変え、肩幅と、歩き・立ち姿の動きの量もいっしょに動かします（3b）。</span></li>
 <li><b>立っているときの脚の決め方は？</b>骨盤から順に角度を決める（今の図）か、足を床に置いて骨盤の位置から逆に解くか。<span class="rec">おすすめは両方。宙に浮いた脚は順に、床に着いた脚は逆に解きます。ボクシングのダッキングや一指組手の踏み込みは、後者がないと足が滑ります。</span></li>
 </ol>
 </div></section>
@@ -719,6 +767,171 @@ function drawMtpTop(){
 }
 ['heel','lean','grip'].forEach(id=>$(id).addEventListener('input',drawMtp));$('piv').addEventListener('input',drawMtpTop);
 drawMtp();
+
+/* ================= 3b 男女の違い ================= */
+/* s=0 男、s=1 女。部品は共通で値だけ動かす */
+function sexP(s){return{hx:8.8+1.0*s, kin:-.5*s, py:1-.12*s, A:19.5-2*s, rib:1-.08*s, flesh:.9*s, tilt:6*s, head:1-.06*s,
+  obl:5+2.5*s, shift:2+1.5*s, stepW:10-4.5*s, prot:4.5+3*s, trot:7-2.5*s, carry:10+6*s, Q:12+5*s, whr:.86-.14*s};}
+const xSX=()=>+$('sx').value/100;
+const xPM=s=>{const k=sexP(s);return p=>[p[0]*k.hx/8.8,-92+(p[1]+92)*k.py];};
+function xLegs(s){const k=sexP(s),H=[k.hx,-92],kx=8.8-3+k.kin,d=Math.atan2(44,kx-k.hx)-Math.atan2(44,-3);
+  return{H,d,LF:p=>add(H,rot(p,d)),LT:p=>add([8.8+k.kin,-92],p)};}
+const XTSK_M=[[14.6,-132],[14.8,-124],[14.0,-115],[14.2,-108],[15.2,-102],[16.6,-96]], XTSK_F=[[13.6,-132],[13.4,-123],[12.0,-114],[11.8,-108],[14.4,-101.5],[17.4,-96]];
+const XRIB=[[0,-147],[5,-147.4],[9.6,-145.6],[12.6,-141],[13.8,-133],[13.6,-125],[12.4,-118.5],[10.2,-115.6]];
+function xHalf(s){
+  const k=sexP(s), PM=xPM(s), {LF,LT}=xLegs(s);
+  const legO=LEGSK_O.map(p=>p[1]<44?add(LF(p),[k.flesh*Math.max(0,1-p[1]/30),0]):LT(p));
+  const legI=LEGSK_I.map(p=>p[1]<44?LF(p):LT(p));
+  const tors=XTSK_M.map((p,i)=>lerp(p,XTSK_F[i],s));
+  const skin=cr([...tors,...legO,...FOOTSK.map(LT),...legI,PM([1.0,-81.4]),[0,-81]]);
+  const sh=cr([[6.4,-151.5],[k.A*.6,-149.2],[k.A+1.4,-146.6],[k.A+3,-141.5],[k.A+2.6,-135]]);
+  let b='';
+  b+=`<path class="bn" d="${cr(SAC.map(PM),false)}L${pt(PM([0,-100.4]))}Z"/>`;
+  b+=`<path class="bt" d="${cr(ILI.map(PM),true)}"/>`;
+  b+=`<path class="cav" d="${cr([[3.2,-87.6],[5.2,-89],[7.2,-88],[7.4,-86.2],[5.6,-85.2],[3.6,-85.8]].map(PM),true)}"/>`;
+  b+=`<path class="dsh" d="${cr([[0,-99.2],[4.4,-98.4],[6.8,-95.8],[7.0,-92.6],[4.6,-89.6],[1.2,-89],[0,-89]].map(PM))}"/>`;
+  b+=`<path class="bl" d="${cr(FEM.map(LF),true)}"/>`;const h=LF([0,0]);b+=`<circle class="bl" cx="${f2(h[0])}" cy="${f2(h[1])}" r="2.4"/>`;
+  b+=`<path class="fib" d="${cr(FIBF.map(LT))}"/><path class="fib2" d="${cr(FIBF.map(LT))}"/><path class="bl" d="${cr(TIB.map(LT),true)}"/>`;
+  const pc=LF([-3.4,40.6]);b+=`<ellipse class="bn" cx="${f2(pc[0])}" cy="${f2(pc[1])}" rx="2.1" ry="2.5"/>`;
+  b+=`<path class="bl" d="${cr(FOOTF.map(LT),true)}"/>`;
+  /* 胸郭・鎖骨・腕 */
+  const R=p=>[p[0]*k.rib,p[1]];
+  b+=`<path class="dsh" style="stroke-width:.22" d="${cr(XRIB.map(R))}"/>`;
+  b+=`<path class="ar" style="stroke:var(--clav);stroke-width:.7" d="M1.8 -146.2L${f2(k.A-1)} -145.4"/>`;
+  const E=[k.A+.6,-113.5], W=add(E,rot([0,25],-k.carry*D));
+  b+=`<circle class="bl" cx="${f2(k.A-1.4)}" cy="-142.6" r="2.3"/><path class="fib" d="M${f2(k.A-.6)} -141L${pt(E)}L${pt(W)}"/><path class="fib2" d="M${f2(k.A-.6)} -141L${pt(E)}L${pt(W)}"/>`+jt(E,.45);
+  let r=`<path class="rdl" d="${cr(CREST.map(PM))}"/>`+rp(PM(ASIS))+rp(LF([7.0,-.6]))+rp(pc)+rp([k.A,-145.2]);
+  const hipW=2*Math.max(...legO.slice(0,4).map(p=>p[0]));
+  return{b,r,skin,sh,k,PM,LF,LT,hipW,shW:2*(k.A+3)};}
+function drawSexFront(){
+  const vb=[-42,-178,84,182], el=$('xF'); setVB(el,vb);
+  const s=xSX(), X=xHalf(s), M=xHalf(0), k=X.k;
+  let s1=grid('gXF',vb)+`<path class="flr" d="M-42 0H42"/>`;
+  const lum=lumbarFront([0,X.PM([0,-100.6])[1]],[0,0,0,0,0]);
+  s1+=lum.s+`<ellipse class="bt" cx="0" cy="${f2(-162+3*(1-k.head))}" rx="${f2(8*k.head)}" ry="${f2(11.5*k.head)}"/><path class="fib" style="stroke-width:2" d="M0 -147.6V-152"/>`;
+  s1+=`<g id="xFH">${X.b}<path class="skin" d="${X.skin}"/><path class="skin" d="${X.sh}"/>${X.r}`;
+  if(s>.02)s1+=`<path class="skin" style="stroke:var(--clav);opacity:.75" d="${M.skin}"/><path class="skin" style="stroke:var(--clav);opacity:.75" d="${M.sh}"/>`;
+  s1+=`</g><use href="#xFH" transform="scale(-1 1)"/>`;
+  const LF=X.LF;s1+=jt(LF([0,0]))+jt(fx(LF([0,0])))+jt(X.LT(KNE),.5)+jt(fx(X.LT(KNE)),.5);
+  /* 股関節の間と肩幅の寸法線 */
+  const dim=(y,x,t)=>`<path class="ar" style="stroke:var(--red)" d="M${f2(-x)} ${y}H${f2(x)}M${f2(-x)} ${y-.8}v1.6M${f2(x)} ${y-.8}v1.6"/>`+txt(t,0,y-.9,'middle','lb r');
+  s1+=dim(-92,k.hx,'股関節 '+(2*k.hx).toFixed(1)+'cm')+dim(-170,k.A,'肩峰の間 '+(2*k.A).toFixed(0)+'cm');
+  s1+=`<path class="dsh" d="M${f2(-X.hipW/2)} -89V-60M${f2(X.hipW/2)} -89V-60"/>`+txt('ヒップ',X.hipW/2+.6,-62,'start')+txt('右',-41,-172,'start','lg')+txt('左',41,-172,'end','lg')+bar(28,4);
+  el.innerHTML=s1;
+  $('sxO').textContent=s<.01?'男':s>.99?'女':'男 '+Math.round(100-s*100)+' : 女 '+Math.round(s*100);
+  $('xHipO').textContent=(2*k.hx).toFixed(1)+'cm';$('xShO').textContent=(2*k.A).toFixed(0)+'cm';
+  $('xRatO').textContent=(X.shW/X.hipW).toFixed(2)+'（'+X.shW.toFixed(0)+' / '+X.hipW.toFixed(0)+'cm）';
+  $('xFemO').textContent='約'+(7+Math.abs(xLegs(s).d)/D).toFixed(0)+'°';$('xQO').textContent='約'+k.Q.toFixed(0)+'°';$('xWhO').textContent=k.whr.toFixed(2);
+}
+function drawSexSide(){
+  const vb=[-36,-140,72,146], el=$('xS'); setVB(el,vb);
+  const s=xSX(), k=sexP(s), t=k.tilt, G=sideGeom(t,0,0,0), M=sideGeom(0,0,0,0);
+  const push=(G,amt)=>{const i0=G.front.length+G.foot.length+G.backLow.length, n=G.backUp.length;
+    return G.outline.map((p,i)=>{const j=i-i0;if(j<0||j>=n-4)return p;const v=sub(p,PV),l=len(v)||1;return add(p,mul(v,amt/l));});};
+  const O=push(G,1.6*s);
+  let s1=grid('gXS',vb)+`<path class="flr" d="M-36 0H36"/>`;
+  s1+=`<g transform="translate(${pt(PV)}) rotate(${t})"><path class="bn" d="${cr(SAC_S,true)}"/><path class="bt" d="${cr(PEL_S,true)}"/><circle class="cav" cx="0" cy="0" r="2.9"/>`
+    +`<path class="rdl" d="${cr([[5,-5.5],[3.6,-9.4],[1,-11.6],[-2.2,-12.2],[-5.6,-11.6],[-8.6,-9.6],[-9.8,-7.4]])}"/></g>`;
+  for(let i=0;i<5;i++){const a=G.ang[i]*D,u=[Math.sin(a),-Math.cos(a)],n=[Math.cos(a),Math.sin(a)],m=add(G.Q[i],mul(u,2.1));
+    const c=[add(add(m,mul(u,-1.5)),mul(n,-1.9)),add(add(m,mul(u,-1.5)),mul(n,1.9)),add(add(m,mul(u,1.5)),mul(n,1.9)),add(add(m,mul(u,1.5)),mul(n,-1.9))];
+    s1+=`<path class="bn" d="${poly(c,true)}"/><path class="fib" style="stroke-width:.7" d="M${pt(add(m,mul(n,-2)))}L${pt(add(add(m,mul(n,-6.4)),mul(u,-.6)))}"/>`;}
+  s1+=`<path class="dsh" d="M${pt(G.Q[5])}L${pt(add(G.Q[5],[-1.5,-12]))}"/>`;
+  s1+=`<g transform="translate(${pt(PV)})"><path class="bl" d="${cr(FEM_S,true)}"/><circle class="bl" cx="0" cy="0" r="2.4"/></g>`;
+  s1+=`<g transform="translate(${pt(G.Kg)})"><path class="fib" d="${cr(FIB_S)}"/><path class="fib2" d="${cr(FIB_S)}"/><path class="bl" d="${cr(TIB_S,true)}"/></g>`;
+  s1+=`<g transform="translate(${pt(G.Ag)})"><path class="bl" d="${cr(REAR,true)}"/><path class="bl" d="${cr(TOES,true)}"/></g>`+jt(PV);
+  if(s>.02)s1+=`<path class="skin" style="stroke:var(--clav);opacity:.75" d="${cr(M.outline)}"/>`;
+  s1+=`<path class="skin" d="${cr(O)}"/>`;
+  s1+=rp(G.P([5,-5.5]))+rp(G.P([-9.8,-7.4]));
+  /* 骨盤の傾きを示す線（上前腸骨棘〜上後腸骨棘） */
+  const a1=G.P([5,-5.5]),a2=G.P([-9.8,-7.4]);s1+=`<path class="ar" style="stroke:var(--red);stroke-dasharray:.6 .4" d="M${pt(add(a2,mul(sub(a2,a1),.3)))}L${pt(add(a1,mul(sub(a1,a2),.3)))}"/>`;
+  s1+=lab('腰椎（前弯）',-14,-128,'end',G.Q[3])+lab('上後腸骨棘',-14,-114,'end',a2,'lb r')+lab('お尻',-14,-70,'end',O[G.front.length+G.foot.length+G.backLow.length+2])
+   +lab('上前腸骨棘',16,-118,'start',a1,'lb r')+lab('股関節',16,-80,'start',PV);
+  s1+=txt('← 後',-35,-136,'start','lg')+txt('前 →',35,-136,'end','lg')+bar(22,4);
+  el.innerHTML=s1;
+  const minX=P=>Math.min(...P.filter(p=>p[1]>-100&&p[1]<-75).map(p=>p[0]));
+  $('xTiO').textContent=t<.05?'ふつう（0°）':'前へ +'+t.toFixed(1)+'°';$('xLoO').textContent=(48+t).toFixed(0)+'°';
+  $('xBuO').textContent='+'+(minX(M.outline)-minX(O)).toFixed(1)+'cm';
+}
+/* 後面：歩き／コントラポスト */
+const xFT=[[-3,5],[3.2,5],[4.6,-4],[4.2,-14],[1.6,-20.4],[-2.2,-19.6],[-4.2,-12],[-3.6,-2]];
+let xPh=.25, xPlaying=false, xLast=0;
+const xMode=()=>document.querySelector('input[name=gx]:checked').value;
+function xPose(s){
+  const k=sexP(s), nat=k.hx-3.6+k.kin;
+  if(xMode()==='walk'){const sn=Math.sin(2*Math.PI*xPh), cs=Math.cos(2*Math.PI*xPh), st=sn>=0;
+    return{obl:k.obl*sn, shift:k.shift*sn, st, fR:k.stepW/2, fL:-k.stepW/2, lR:st?0:7*Math.abs(sn), lL:st?7*Math.abs(sn):0,
+      shT:.3*k.obl*sn, prot:k.prot*cs, trot:-k.trot*cs, yR:-17.5*cs, yL:17.5*cs, sw:k.stepW, walk:true};}
+  const c=+$('xCp').value/100;
+  return{obl:(4+3*s)*c, shift:(3+2.5*s)*c, st:true, fR:nat*(1-c)+2*c, fL:-nat*(1-c)-(11+2*s)*c, lR:0, lL:0,
+    shT:(3+3*s)*c, prot:-(3+3*s)*c, trot:(2+2*s)*c, yR:0, yL:-9*c, sw:null, walk:false};
+}
+function drawGait(){
+  const vb=[-42,-180,84,184], el=$('xG'); setVB(el,vb);
+  const s=xSX(), k=sexP(s), P=xPose(s), PM=xPM(s), g=gm();
+  const sg=P.st?1:-1, fS=P.st?P.fR:P.fL, HL=[sg*k.hx,-92], Hx=sg*k.hx+P.shift, dx=Hx-fS, Hst=[Hx,-Math.sqrt(92*92-dx*dx)];
+  const a=-P.obl*D, Gp=q=>add(Hst,rot(sub(q,HL),a)), GR=p=>Gp(PM(p)), GL=p=>Gp(PM(fx(p)));
+  let s1=grid('gXG',vb)+`<path class="flr" d="M-42 0H42"/>`+`<path class="dsh" d="M0 0V-178"/>`;
+  /* 骨盤 */
+  [GR,GL].forEach(M=>{s1+=`<path class="bn" d="${cr(SAC.map(M),false)}L${pt(M([0,-100.4]))}Z"/><path class="bt" d="${cr(ILI.map(M),true)}"/><path class="rdl" d="${cr(CREST.map(M))}"/>`+rp(M([4.4,-99.2]));});
+  /* 脚 */
+  const leg=(H,fx0,lift)=>{const F=[fx0,-lift],An=add(F,[0,-8]),Kn=lerp(H,An,44/84);
+    return `<path class="fib" style="stroke-width:3" d="M${pt(H)}L${pt(Kn)}"/><path class="fib2" style="stroke-width:2.2" d="M${pt(H)}L${pt(Kn)}"/><path class="fib" style="stroke-width:2.4" d="M${pt(Kn)}L${pt(An)}"/><path class="fib2" style="stroke-width:1.6" d="M${pt(Kn)}L${pt(An)}"/>`
+      +`<ellipse class="bl" cx="${f2(F[0])}" cy="${f2(F[1]-2.6)}" rx="3.2" ry="2.6"/><circle class="bl" cx="${f2(H[0])}" cy="${f2(H[1])}" r="2.4"/>`+jt(H)+jt(Kn,.5)+jt(An,.45);};
+  const HR=Gp([k.hx,-92]), HLf=Gp([-k.hx,-92]);
+  s1+=leg(HR,P.fR,P.lR)+leg(HLf,P.fL,P.lL);
+  /* 腰椎・胸郭・肩・頭・腕 */
+  const base=Gp(PM([0,-100.6])), o=P.obl, lum=lumbarFront(base,[0,1,2,3,4].map(i=>i===0?-o:-o*(1-(i+1)/5)));
+  s1+=lum.s;const T0=lum.top, TR=p=>add(T0,rot(sub(p,[0,-120.6]),P.shT*D)), R=p=>[p[0]*k.rib,p[1]];
+  const rc=[...XRIB.map(R)];s1+=`<path class="bt" style="fill-opacity:.35" d="${cr([...rc,...rc.slice().reverse().map(fx)].map(TR),true)}"/>`;
+  const aR=TR([k.A,-145.2]), aL=TR([-k.A,-145.2]), nk=TR([0,-148]);
+  s1+=`<path class="ar" style="stroke:var(--clav);stroke-width:.7" d="M${pt(aL)}L${pt(aR)}"/>`+rp(aR)+rp(aL);
+  s1+=`<path class="fib" style="stroke-width:2" d="M${pt(nk)}L${pt(add(nk,[0,-4.5]))}"/><ellipse class="bt" cx="${f2(nk[0])}" cy="${f2(nk[1]-14+3*(1-k.head))}" rx="${f2(8*k.head)}" ry="${f2(11.5*k.head)}"/>`;
+  [[aR,1],[aL,-1]].forEach(([A,sd])=>{const S=add(A,[-1.2*sd,2.4]),E=add(S,[.6*sd,29]),W=add(E,rot([0,25],-sd*k.carry*D));
+    s1+=`<path class="fib" d="M${pt(S)}L${pt(E)}L${pt(W)}"/><path class="fib2" d="M${pt(S)}L${pt(E)}L${pt(W)}"/>`+jt(E,.45);});
+  /* 服：ウエストの輪と裾 */
+  if(g!=='none'){const band=g==='hakama'?[[-16.4,-100.8],[16.4,-100.8],[16.6,-99.2],[-16.6,-99.2]]:g==='pants'?[[-15.6,-103],[15.6,-103],[15.9,-99.5],[-15.9,-99.5]]:[[-15.3,-104.5],[15.3,-104.5],[15.7,-101.8],[-15.7,-101.8]];
+    s1+=`<path class="clb" d="${poly(band.map(p=>Gp(PM(p))),true)}"/>`;
+    if(g==='tight'||g==='flare'){const w=g==='tight'?22:28,h1=Gp([-w,-52]),h2=Gp([w,-52]);s1+=`<path class="fd" style="stroke-width:.5" d="M${pt(h1)}L${pt(h2)}"/>`+txt('スカートの裾',h2[0]+.6,h2[1]+.6,'start','lb c');}}
+  /* 足を置く幅 */
+  if(P.walk)s1+=`<path class="ar" style="stroke:var(--red)" d="M${f2(P.fL)} 2.4H${f2(P.fR)}"/>`;
+  s1+=txt('左',-41,-174,'start','lg')+txt('右',41,-174,'end','lg');
+  el.innerHTML=s1;
+  const sd=v=>Math.abs(v)<.05?'0':(v>0?'左の腰が下がる ':'右の腰が下がる ')+Math.abs(v).toFixed(1)+'°';
+  $('xObO').textContent=sd(P.obl);$('xShfO').textContent=Math.abs(P.shift)<.05?'0':(P.shift>0?'右へ ':'左へ ')+Math.abs(P.shift).toFixed(1)+'cm';
+  $('xStO').textContent=Math.abs(P.shT)<.05?'0':(P.shT>0?'右肩が下がる ':'左肩が下がる ')+Math.abs(P.shT).toFixed(1)+'°';
+  $('xSwO').textContent=P.walk?P.sw.toFixed(1)+'cm':'—';
+  const ph=Math.round(xPh*100)%100;$('xPhO').textContent=ph+'%（'+(Math.sin(2*Math.PI*xPh)>=0?'右脚で立つ':'左脚で立つ')+'）';
+  $('xCpO').textContent=$('xCp').value+'%';
+  drawGaitTop(s,k,P);
+}
+function drawGaitTop(s,k,P){
+  const vb=[-34,-62,68,124], el=$('xT'); setVB(el,vb);
+  let s1=grid('gXT',vb)+`<path class="dsh" d="M0 -60V60"/>`;
+  const foot=(x,y,sd,toe,cls='bl')=>{const F=p=>add([x,y],rot([p[0]*sd,p[1]],toe*sd*D));return`<path class="${cls}" d="${cr(xFT.map(F),true)}"/>`;};
+  if(P.walk){[[1,52.5],[-1,17.5],[1,-17.5],[-1,-52.5]].forEach(([sd,y])=>{s1+=foot(sd*k.stepW/2,y,sd,7,'bl ghost');});
+    s1+=foot(P.fR,P.yR,1,7)+foot(P.fL,P.yL,-1,7);}
+  else{s1+=foot(P.fR,P.yR,1,10)+foot(P.fL,P.yL,-1,25);}
+  const sc=k.hx/8.8, PR=p=>rot([p[0]*sc,p[1]],-P.prot*D), TR=p=>rot(p,-P.trot*D);
+  const PT=[[0,-5.6],[4,-6.6],[9,-8],[12.6,-7.4],[14.6,-4],[14.4,1],[11.6,5.4],[7,8.2],[3.4,9.6],[0,9.2]];
+  s1+=`<path class="bt" d="${cr([...PT,...PT.slice(1,-1).reverse().map(fx)].map(PR),true)}"/>`+jt(PR([8.8,-1]))+jt(PR([-8.8,-1]))+rp(PR([12.6,-7.4]))+rp(PR([-12.6,-7.4]));
+  s1+=`<ellipse class="dsh" cx="0" cy="0" rx="${f2(15.5*k.rib)}" ry="10.5" transform="rotate(${f2(-P.trot)})"/>`;
+  s1+=`<path class="ar" style="stroke:var(--clav);stroke-width:.6" d="M${pt(TR([-k.A,1]))}L${pt(TR([k.A,1]))}"/>`+jt(TR([-k.A,1]),.5)+jt(TR([k.A,1]),.5);
+  if(P.walk)s1+=`<path class="ar" style="stroke:var(--red)" d="M${f2(-k.stepW/2)} 58H${f2(k.stepW/2)}"/>`+txt('足の幅 '+k.stepW.toFixed(1)+'cm',0,57,'middle','lb r');
+  s1+=txt('前 ↑',-33,-58,'start','lg')+txt('右',33,-58,'end','lg');
+  el.innerHTML=s1;
+  const sg=v=>(Math.abs(v)<.05?'0':(v>0?'右が前 ':'左が前 ')+Math.abs(v).toFixed(1))+'°';
+  $('xPrO').textContent=sg(P.prot);$('xTrO').textContent=sg(P.trot);
+}
+function xTick(t){if(!xPlaying)return;if(xLast)xPh=(xPh+(t-xLast)/1100)%1;xLast=t;$('xPh').value=Math.round(xPh*100)%100;drawGait();requestAnimationFrame(xTick);}
+$('xPlay').addEventListener('click',()=>{xPlaying=!xPlaying;xLast=0;$('xPlay').textContent=xPlaying?'■ 止める':'▶ 歩かせる';if(xPlaying){if(xMode()!=='walk'){document.querySelector('input[name=gx][value=walk]').checked=true;xModeUI();}requestAnimationFrame(xTick);}});
+$('xPh').addEventListener('input',()=>{xPh=+$('xPh').value/100;drawGait();});
+$('xCp').addEventListener('input',drawGait);
+function xModeUI(){const w=xMode()==='walk';$('xPhC').hidden=!w;$('xCpC').hidden=w;if(!w&&xPlaying){xPlaying=false;$('xPlay').textContent='▶ 歩かせる';}drawGait();}
+document.querySelectorAll('input[name=gx]').forEach(r=>r.addEventListener('change',xModeUI));
+const xAll=()=>{drawSexFront();drawSexSide();drawGait();};
+$('sx').addEventListener('input',xAll);
+document.querySelectorAll('input[name=gm]').forEach(r=>r.addEventListener('change',drawGait));
+xAll();
 
 }
 </script>
