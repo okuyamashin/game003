@@ -228,4 +228,4 @@ function readout() {
   $('read').innerHTML = s.join('');
 }
 requestAnimationFrame(frame);
-window.__dance = { get beat() { return beat; }, get pre() { return pre; }, get ms() { return msAvg; }, W: () => W, G, setBeat: b => { beat = b; } };
+window.__dance = { get beat() { return beat; }, get pre() { return pre; }, get ms() { return msAvg; }, W: () => W, G, F, pose, bodyParams, B0, SEW_POSE, setBeat: b => { beat = b; } };
