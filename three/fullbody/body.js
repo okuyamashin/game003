@@ -516,7 +516,7 @@ export function buildBody() {
       qY.setFromAxisAngle(V(0, 1, 0), F.yaw * D); qA.setFromAxisAngle(L.axis, alpha);
       L.rear.quaternion.copy(qY).multiply(qA);
       const ballL = mir(BALL), ballW = ballL.clone().applyQuaternion(L.rear.quaternion);
-      L.rear.position.set(F.x, ANK + ballL.y, F.z).sub(ballW);
+      L.rear.position.set(F.x, ANK + ballL.y + (F.lift || 0), F.z).sub(ballW); // lift：足を床から持ち上げる（cm、省略時 0）
       L.toes.forEach(t => t.quaternion.setFromAxisAngle(L.axis, -alpha));
       L.rear.updateMatrixWorld(true);
       // 脚：股関節 → 足首を二つの骨で解く（膝はつま先の向き＋少し外）
@@ -543,7 +543,7 @@ export function buildBody() {
       // 接触点
       const heelUp = F.heel > .4;
       const cp = [mir(V(.4, -8, -5.0)), mir(V(-2.2, -8, 13.6)), mir(V(4.6, -8, 12.4))];
-      L.cMk.forEach((m, i) => { m.visible = showContact && !heelUp; m.position.copy(L.rear.localToWorld(cp[i].clone())); m.position.y = .06; });
+      L.cMk.forEach((m, i) => { m.visible = showContact && !heelUp; m.position.copy(L.rear.localToWorld(cp[i].clone())); m.position.y = .06; if (F.lift > .3) m.visible = false; });
       L.pivot.visible = showContact && heelUp; L.pivot.position.set(F.x, .06, F.z);
       out[s] = { flex, reach, heel: F.heel };
     }

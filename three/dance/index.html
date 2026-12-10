@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ダンス（服を着て踊る）</title>
+<meta name="claude:search" content="服を着た人形を拍に合わせて踊らせるページ。全身の骨格に肉のパーツ・頭の仮面と頭カバー・靴を付け、一つの布の計算でTシャツやズボンを着せて、ダンスの基本動作4つ（ダウン／アップ、ステップタッチ、胸のアイソレーション、ターン）を拍でつないで踊る。テンポ、通しか一つの動きのくり返しか、服・体型・髪・靴・手袋を選べる。拍の音も鳴らせる。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 製図の注記。短く言い切る。着せ替えのページの続きとして同じ色と書体。
+   IDEA: 稽古場。拍を数えながら、服を着た人形が基本の4つの動きを踊る。
+   PICTURE: 画面の大半を占める3D。左上に今の動作と 1 2 3 4 の拍。右に振り付け・テンポ・服。
+   COLOUR: 白い方眼と墨。肉は粘土色、部品の色分けは胴 朱・上腕 青・前腕 緑・太もも 橙・すね 青緑。布は紫。
+   TYPE: Zen Kaku Gothic New。
+   LAYOUT: ノートPCは左に図・右に操作盤。760px以下は図が上、操作盤が下。 */
+:root{color-scheme:light dark;
+--bg:light-dark(#fbfbf9,#111518);--ink:light-dark(#1b2126,#e6e9eb);--mute:light-dark(#5b646b,#9aa4ab);
+--line:light-dark(#e3e0d8,#2a323a);--panel:light-dark(#ffffff,#161b1f);
+--red:light-dark(#d4372c,#ff6e60);--cloth:light-dark(#7a3fc0,#c3a2ff);--clay:light-dark(#d6b394,#c9a587);
+--c1:light-dark(#7a3fc0,#c3a2ff);--c2:light-dark(#2459c4,#7da6ff);--c3:light-dark(#2d5b52,#5fc2ae);
+--pT:light-dark(#d4372c,#ff6e60);--pU:light-dark(#2459c4,#7da6ff);--pF:light-dark(#2f8a2f,#7fd77f);--pH:light-dark(#c06a00,#ffb05a);--pS:light-dark(#0f7d70,#4fcdb8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",sans-serif;overflow-x:clip}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 380px;grid-template-rows:auto minmax(0,1fr);height:100%}
+header{grid-column:1/-1;padding:12px max(2vw,16px) 10px;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 18px}
+h1{font-size:clamp(22px,2.4vw,30px);line-height:1.1;font-weight:900;margin:0;letter-spacing:-.01em}
+header p{margin:0;color:var(--mute);font-size:14px;max-width:62em}
+.stage{position:relative;min-height:340px;background:var(--bg)}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.views{position:absolute;left:12px;top:12px;display:flex;flex-wrap:wrap;gap:6px;z-index:2}
+.views button{background:color-mix(in srgb,var(--panel) 88%,transparent);min-height:36px;font-size:13px}
+.read{position:absolute;left:12px;bottom:12px;right:12px;display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;z-index:2;pointer-events:none}
+.read span{background:color-mix(in srgb,var(--panel) 85%,transparent);padding:3px 8px;border-radius:6px}
+aside{border-left:1px solid var(--line);background:var(--panel);overflow-y:auto;padding:14px 16px 24px}
+h2{font-size:15px;font-weight:900;margin:16px 0 6px;padding-top:12px;border-top:2px solid var(--ink)}
+h2:first-child{margin-top:0}
+button,select{font:inherit;font-size:14px;min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);cursor:pointer}
+button:hover,select:hover{border-color:var(--ink)}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+button[aria-pressed=true]{border-color:var(--cloth);box-shadow:inset 0 0 0 1px var(--cloth);color:var(--cloth);font-weight:700}
+.row{display:flex;flex-wrap:wrap;gap:6px}
+.slot{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:6px;align-items:center;margin-top:6px}
+.slot label{font-size:14px;font-weight:700;display:flex;align-items:center;gap:6px}
+.slot i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.ctl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;align-items:center;margin-top:4px}
+.ctl label{font-size:14px;font-weight:700}
+.ctl output{font-variant-numeric:tabular-nums;white-space:nowrap;font-size:14px}
+.ctl input{grid-column:1/-1;width:100%;height:34px;accent-color:var(--cloth);margin:0}
+.chk{display:flex;align-items:center;gap:8px;min-height:36px;font-size:14px;cursor:pointer}
+.chk input{width:18px;height:18px;accent-color:var(--cloth)}
+.note{color:var(--mute);font-size:13px;margin:8px 0 0}
+table{border-collapse:collapse;width:100%;font-size:13px;margin-top:4px}
+th,td{padding:4px 4px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+th:first-child,td:first-child{text-align:left;white-space:normal}
+th{font-weight:700;color:var(--mute)}
+.load{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);font-size:14px}
+@media(max-width:760px){
+.app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 62svh auto;height:auto}
+aside{border-left:0;border-top:1px solid var(--line);overflow:visible}
+}
+
+.beat{position:absolute;right:12px;top:12px;z-index:2;text-align:right;pointer-events:none}
+.beat #move{font-weight:900;font-size:clamp(18px,2vw,24px);line-height:1.2}
+.beat #count{display:flex;gap:6px;justify-content:flex-end;margin-top:4px}
+.beat #count b{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;border:1.5px solid var(--line);background:color-mix(in srgb,var(--panel) 85%,transparent);font-variant-numeric:tabular-nums;transition:background .05s}
+.beat #count b.on{background:var(--red);border-color:var(--red);color:#fff}
+#moves{display:grid;gap:6px}
+#moves button{text-align:left;padding:6px 12px;line-height:1.3}
+#moves small{display:block;color:var(--mute);font-weight:400;font-size:12px}
+.sw{width:12px;height:12px;border-radius:3px;display:inline-block}
+#play{min-width:7em;font-weight:700}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/","body":"../fullbody/body.js","pattern-core":"../tshirt/pattern.js"}}</script>
+</head>
+<body>
+<div class="app">
+<header>
+<h1>ダンス</h1>
+<p>服を着た人形を拍に合わせて踊らせます。骨格・肉のパーツ・頭の仮面とカバー・靴はこれまでの部品をそのまま使い、服は着せ替えと同じ一つの布の計算で動きます。基本の4つの動きを、8拍ずつ順につなぎます。</p>
+</header>
+<div class="stage" id="stage">
+<div class="views" id="camv" role="group" aria-label="視点"><button data-v="frontq" aria-pressed="true">斜め前</button><button data-v="front">正面</button><button data-v="side">側面</button><button data-v="back">背面</button><button data-v="top">上</button></div>
+<div class="beat" aria-live="off"><div id="move">—</div><div id="count"></div></div>
+<div class="load" id="load">3Dを読み込み中…</div>
+<div class="read" id="read"></div>
+</div>
+<aside>
+<h2>踊る</h2>
+<div class="row"><button id="play" aria-pressed="true">一時停止</button><button id="restart">頭から</button></div>
+<div class="ctl"><label for="bpm">テンポ</label><output id="bpmO"></output><input type="range" id="bpm" min="60" max="132" step="2"></div>
+<label class="chk"><input type="checkbox" id="sound">拍の音を鳴らす</label>
+<p class="note">布が体を突き抜けないよう、1コマで進める時間は 1/60 秒に決めています。計算が重いと踊りがゆっくりになります（下の「実際の速さ」）。服を減らすと速くなります。</p>
+
+<h2>振り付け</h2>
+<div id="moves"></div>
+<p class="note">動作のつなぎは、前の動作の終わりの姿勢から次の動作へ1拍かけて移ります。</p>
+
+<h2>服</h2>
+<div id="clothes"></div>
+<label class="chk"><input type="checkbox" id="tuck">シャツをズボンに入れる</label>
+<p class="note" id="orderN"></p>
+
+<h2>体型</h2>
+<div class="row" id="presets"></div>
+
+<h2>頭・靴・手袋</h2>
+<label class="chk"><input type="checkbox" id="part_mask">顔の仮面を付ける</label>
+<label class="chk"><input type="checkbox" id="part_cover">頭カバー（耳・髪・帽子）を付ける</label>
+<p class="note">二つとも頭蓋骨に付いた殻です。外すと、その下の頭蓋骨と下顎が見えます。</p>
+<div id="cover"></div>
+<div id="shoes" style="margin-top:8px"></div>
+<div id="gloves" style="margin-top:8px"></div>
+
+<h2>計算</h2>
+<div class="row" id="calc" role="group" aria-label="布の計算"><button data-c="gpu">GPU</button><button data-c="cpu">CPU</button></div>
+<p class="note" id="calcN"></p>
+
+<h2>表示</h2>
+<label class="chk"><input type="checkbox" id="showBone">骨格を表示</label>
+<label class="chk"><input type="checkbox" id="showFlesh" checked>肉を表示</label>
+<div class="ctl"><label for="clear">肉の透明度</label><output id="clearO"></output><input type="range" id="clear" min="0" max="90" step="5" value="0"></div>
+<label class="chk"><input type="checkbox" id="wire">布の網目を表示</label>
+
+<h2>4つの動き</h2>
+<p class="note"><b>ダウン／アップ</b>：拍の頭で膝を曲げて沈む。胸・肩・頭は少し遅れて弾む。<br><b>ステップタッチ</b>：左へ一歩、右足をそろえてつま先でタッチ、右へ一歩、左足でタッチ。体重は出した足へ移り、骨盤はその側が上がる。<br><b>胸のアイソレーション</b>：脚と腰を止め、胸だけを前（胸を張って背中を反らす）・後ろ（肩を丸める）・左右（横に曲げ、骨盤は逆へ）へ。後半は胸で円。<br><b>ターン</b>：沈んで右へひねって構え、つま先立ちで左回りに一回転。頭は正面を見残し、半周を過ぎて先に振る。着地して腕を広げて決める。</p>
+</aside>
+</div>
+<script type="module" src="./app.js"></script>
+</body>
+</html>

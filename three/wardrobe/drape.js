@@ -13,6 +13,7 @@ const THICK = 1.8;   // 同じ服の中で、となり合わない点どうし�
 const LAYER = .8;    // 重ねた服の間隔（上の服は下の服の面の外へ）
 const CELL = 2;      // 空間ハッシュの升目
 const PULL = .02, LOST = .01;
+const TETHER_EASE = 150; // 縫い始めの綱をゆるめておくステップ数
 const CROSS_DELAY = 20; // 縫い始めてから服どうしを当て始めるまでのステップ // 着た形へ戻す力・置き直しの目安
 export const SEW_POSE = { elev: 75, elbow: 0, pron: 0 }; // 縫う姿勢（腕を上げ肘を伸ばす）
 
@@ -259,6 +260,10 @@ export function createWardrobe(THREE, G, body) {
     inv.fill(1); for (const pn of g.pins) if (!pn.soft) inv[pn.p] = 0;
     // 遠くからの綱：どの点も、いちばん近いピンから布の上の道のり以上には離れない
     const G0 = g.geodesic(g.pins.map(pn => pn.p)); g.geo_d = G0.d; g.geo_p = G0.from;
+    // 巻いた形は型紙より一回り大きいので、最初はピンから今の距離までゆるし、TETHER_EASE ステップかけて布の上の道のりへ締める
+    // （いきなり締めると身頃が肩のほうへ引き上げられ、胸のふくらみの上に引っかかって戻らない）
+    g.geo_0 = new Float32Array(N);
+    for (let p = 0; p < N; p++) { const k = g.geo_p[p]; if (k < 0) continue; const q = g.pinT[k]; g.geo_0[p] = Math.hypot(pos[3 * p] - q.x, pos[3 * p + 1] - q.y, pos[3 * p + 2] - q.z); }
     g.bound = false; g.age = 0; g.calm = 0;
   }
 
@@ -274,10 +279,10 @@ export function createWardrobe(THREE, G, body) {
     }
   }
   function tether(g) {
-    const { pos, inv, geo_d, geo_p, pinT, N } = g, [ks, kc] = g.fab.tether;
+    const { pos, inv, geo_d, geo_0, pinT, N } = g, geo_p = g.geo_p, [ks, kc] = g.fab.tether, e0 = Math.max(0, 1 - g.age / TETHER_EASE);
     for (let p = 0; p < N; p++) {
       const k = geo_p[p]; if (k < 0 || !inv[p]) continue;
-      const q = pinT[k], j = 3 * p, dx = pos[j] - q.x, dy = pos[j + 1] - q.y, dz = pos[j + 2] - q.z, L = Math.sqrt(dx * dx + dy * dy + dz * dz), R = geo_d[p] * ks + kc;
+      const q = pinT[k], j = 3 * p, dx = pos[j] - q.x, dy = pos[j + 1] - q.y, dz = pos[j + 2] - q.z, L = Math.sqrt(dx * dx + dy * dy + dz * dz), R = Math.max(geo_d[p] * ks + kc, e0 > 0 ? geo_0[p] * e0 + geo_d[p] * ks * (1 - e0) : 0);
       if (L > R) { const f = R / L; pos[j] = q.x + dx * f; pos[j + 1] = q.y + dy * f; pos[j + 2] = q.z + dz * f; }
     }
   }
@@ -484,5 +489,11 @@ export function createWardrobe(THREE, G, body) {
     initShape() { body.update(); for (const g of list) initShape(g); Mold = null; boneDelta(); },
     settle() { body.update(); for (const g of list) settle(g); },
     step, stretch, inside, redrape,
+    // GPU 版（gpu.js）が使う：1ステップの前準備（骨の変化・手首・ピンの位置）と、内部の値
+    gpu: {
+      prep() { body.update(); boneDelta(); W = { 1: body.wrist(1), [-1]: body.wrist(-1) }; for (const g of list) g.pins.forEach((pn, i) => pinPos(g, pn, g.pinT[i])); return { Dm, W }; },
+      skinTargets, bones, NB,
+      K: { MARGIN, THICK, LAYER, CELL, PULL, LOST, TETHER_EASE, CROSS_DELAY },
+    },
   };
 }
