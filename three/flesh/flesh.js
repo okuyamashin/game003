@@ -157,19 +157,27 @@ export const PRESETS = {
 export function createFlesh(THREE, G) {
   const V3 = THREE.Vector3;
   const wp = o => o.getWorldPosition(new V3());
-  G.root.updateMatrixWorld(true);
-  // 基準の姿勢での骨の行列を覚える（付け替えはいつでもこの姿勢で行う）
+  // 基準の姿勢での骨の行列を覚える（付け替えはいつでもこの姿勢で行う）。
+  // 女性の骨格では骨盤が前傾するが、肉は「前傾していない骨」に合わせて作り、骨と一緒に傾ける（お尻が後ろへ出る）。
   const restInv = new Map();
   const rest = o => { if (!restInv.has(o)) restInv.set(o, o.matrixWorld.clone().invert()); return restInv.get(o); };
-  const spine = [['pelvis', G.pelvis], ...['L5', 'L4', 'L3', 'L2', 'L1', 'T12', 'T11', 'T10', 'T9', 'T8', 'T7', 'T6', 'T5', 'T4', 'T3', 'T2', 'T1', 'C7', 'C6', 'C5', 'C4', 'C3', 'C2', 'C1'].map(n => [n, G.V[n]])]
-    .map(([n, b]) => ({ n, b, y: wp(b).y }));
-  spine.forEach(s => rest(s.b));
-  const J = {};
-  for (const s of [1, -1]) {
-    const A = G.side[s], L = G.legs[s];
-    J[s] = { sh: wp(A.hum), el: wp(A.elbow), wr: wp(A.hand), hip: wp(L.femur), knee: wp(L.tibia), ank: wp(L.rear) };
-    for (const o of [A.hum, A.elbow, A.rad, L.femur, L.tibia]) rest(o);
+  let spine, J;
+  function bindRest() {
+    const go = () => {
+      G.root.updateMatrixWorld(true); restInv.clear();
+      spine = [['pelvis', G.pelvis], ...['L5', 'L4', 'L3', 'L2', 'L1', 'T12', 'T11', 'T10', 'T9', 'T8', 'T7', 'T6', 'T5', 'T4', 'T3', 'T2', 'T1', 'C7', 'C6', 'C5', 'C4', 'C3', 'C2', 'C1'].map(n => [n, G.V[n]])]
+        .map(([n, b]) => ({ n, b, y: wp(b).y }));
+      spine.forEach(s => rest(s.b));
+      J = {};
+      for (const s of [1, -1]) {
+        const A = G.side[s], L = G.legs[s];
+        J[s] = { sh: wp(A.hum), el: wp(A.elbow), wr: wp(A.hand), hip: wp(L.femur), knee: wp(L.tibia), ank: wp(L.rear) };
+        for (const o of [A.hum, A.elbow, A.rad, L.femur, L.tibia]) rest(o);
+      }
+    };
+    G.withoutSexTilt ? G.withoutSexTilt(go) : go();
   }
+  bindRest();
 
   const group = new THREE.Group();
   const mats = {};
@@ -372,7 +380,7 @@ export function createFlesh(THREE, G) {
     },
   };
   return {
-    group, set, update, collider, measure, get state() { return { ...cur }; }, parts, mats, bones,
+    group, set, update, collider, measure, rebind() { bindRest(); for (const k in cur) set(k, cur[k]); update(); }, get state() { return { ...cur }; }, parts, mats, bones,
     setMaterial(fn) { material = fn; for (const k in mats) delete mats[k]; for (const s in cur) set(s, cur[s]); },
   };
 }

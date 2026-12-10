@@ -12,7 +12,7 @@ import { calcUI } from '../wardrobe/calc-ui.js';
 import { CATALOG, over } from '../wardrobe/garments.js';
 import { createHead, COVERS } from '../head/headshell.js';
 import { createGear, ITEMS } from '../accessories/gear.js';
-import { MOVES, ORDER, REST, choreo, mix } from './moves.js';
+import { MOVES, ORDER, REST, choreo, mix, setStyle } from './moves.js';
 
 const $ = id => document.getElementById(id);
 const Q = new URLSearchParams(location.search);
@@ -31,6 +31,8 @@ scene.add(new THREE.HemisphereLight(0xffffff, 0x8c8577, 1.4));
 const sun = new THREE.DirectionalLight(0xffffff, 1.9); sun.position.set(80, 260, 160); scene.add(sun);
 const bk = new THREE.DirectionalLight(0xffffff, .8); bk.position.set(-100, 180, -200); scene.add(bk);
 const G = buildBody(); scene.add(G.root);
+let sex = Q.has('sex') ? +Q.get('sex') / 100 : Q.get('preset') === 'female' ? 1 : 0;
+G.setSex(sex); setStyle(sex);
 G.ridgeMeshes().forEach(m => m.visible = false);
 G.setContact(false);
 const boneMeshes = []; G.root.traverse(o => { if (o.isMesh || o.isLine) boneMeshes.push(o); });
@@ -61,8 +63,16 @@ function theme() {
 let preset = PRESETS[Q.get('preset')] ? Q.get('preset') : 'muscle';
 for (const k in PRESETS) if (k !== 'none') {
   const b = document.createElement('button'); b.textContent = PRESETS[k].label; b.dataset.p = k;
-  b.onclick = () => { preset = k; applyPreset(); dress(); }; $('presets').appendChild(b);
+  b.onclick = () => { preset = k; applySex(k === 'female' ? 1 : 0); applyPreset(); dress(); }; $('presets').appendChild(b);
 }
+const STYLE = setStyle, POSE0 = () => pose(REST);
+
+/* ---------- 骨格の男女（0＝男、1＝女） ---------- */
+function syncSex() { const v = Math.round(sex * 100); $('sex').value = v; $('sexO').textContent = v === 0 ? '男' : v === 100 ? '女' : `男 ${100 - v} : 女 ${v}`; }
+function applySex(v) { sex = Math.max(0, Math.min(1, v)); G.setSex(sex); STYLE(sex); POSE0(); F.rebind(); syncSex(); }
+$('sex').addEventListener('input', () => { $('sexO').textContent = $('sex').value + '%'; });
+$('sex').addEventListener('change', () => { applySex(+$('sex').value / 100); dress(); });
+syncSex();
 function applyPreset() {
   pose(REST); for (const s of ['torso', 'upperArm', 'forearm', 'thigh', 'shin']) F.set(s, PRESETS[preset][s]); F.update();
   document.querySelectorAll('#presets button').forEach(b => b.setAttribute('aria-pressed', b.dataset.p === preset));
