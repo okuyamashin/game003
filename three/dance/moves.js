@@ -13,7 +13,10 @@ const down = b => .5 + .5 * Math.cos(TAU * b);                 // 拍の頭で�
 
 // 立ち姿（着せ替えのページの立ち姿と同じ）。各動作はここから値を上書きする。
 export const REST = bodyParams(B0);
-const FOOT_Z = REST.footL.z, HIPX = 8.8;
+const FOOT_Z = REST.footL.z;
+// 体つき（0＝男、1＝女）。女性は股関節が広く、腰で振る（骨盤の傾きと回りを大きく、胸の逆回りを小さく、足の幅を狭く）
+let HIPX = 8.8, SW = 0;
+export function setStyle(s) { SW = clamp(s, 0, 1); HIPX = 8.8 + SW; }
 
 // 姿勢どうしを混ぜる（入れ子の数値をすべて線形に）
 export function mix(a, b, t) {
@@ -49,13 +52,14 @@ function turnFeet(P, yaw, half = P.width / 2) {
 // 拍の頭で膝を曲げて沈み、拍のあいだで伸びる。胸・肩・頭も少し遅れて弾む。
 function bounce(b) {
   const P = clone(REST), d = down(b), d2 = down(b - .08);
-  P.width = 26; turnFeet(P, 0);
+  P.width = 26 - 6 * SW; turnFeet(P, 0);
+  const sw = Math.sin(Math.PI * b);                          // 2拍で一往復の腕の振り
+  P.pobl = 2.5 * SW * sw; P.pyaw = 5 * SW * sw;              // 女性：腕の振りに合わせて腰を左右に振る
   P.py = fitHeight(P, 91.5) - 1.5 - 6 * d;
   P.flex = .05 + .08 * d2; P.shrug = 2.5 * d2; P.nod = 4 + 7 * d2; P.prot = 2 * d2;
-  const sw = Math.sin(Math.PI * b);                          // 2拍で一往復の腕の振り
   arm(P.L, { elev: 18 + 6 * d, plane: 40 + 22 * sw, elbow: 75 + 20 * d, pron: 40, grip: .55, index: .5, thumb: .5 });
   arm(P.R, { elev: 18 + 6 * d, plane: 40 - 22 * sw, elbow: 75 + 20 * d, pron: 40, grip: .55, index: .5, thumb: .5 });
-  P.twist = .08 * sw;
+  P.twist = (.08 - .12 * SW) * sw;                          // 胸は腰と逆へ（女性は腰の回りを打ち消して胸はほぼ正面）
   return P;
 }
 
@@ -78,7 +82,9 @@ function stepTouch(b) {
   // 体重：一歩出した足の上へ移る
   const w = ease((v - .15) / .8);
   P.px = lerp(-side * S / 2, side * S / 2, w) * .92;
-  P.pobl = -side * 4 * Math.sin(Math.PI * clamp(w, 0, 1)) + side * 3 * (v > 1 ? 1 : 0) * (1 - p2 * .5);
+  P.pobl = (1 + .6 * SW) * (-side * 4 * Math.sin(Math.PI * clamp(w, 0, 1)) + side * 3 * (v > 1 ? 1 : 0) * (1 - p2 * .5));
+  P.pyaw = SW * side * 5 * Math.sin(Math.PI * clamp(w, 0, 1));   // 女性：体重を移すとき腰も回る
+  P.twist = -SW * side * .08 * Math.sin(Math.PI * clamp(w, 0, 1));
   P.width = 19;
   P.py = fitHeight(P, 91.5) - 2 - 4 * down(u);
   P.bend = -side * .12 * Math.sin(Math.PI * clamp(v / 2, 0, 1));

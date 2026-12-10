@@ -127,29 +127,32 @@ export function buildBody() {
   /* 骨盤（一つの剛体）。原点は床から94cm、股関節の中心は (±8.8, -2, 2.5) */
   const pelvis = new THREE.Group(); pelvis.position.set(0, 94, 0); root.add(pelvis);
   const HIP = V(8.8, -2, 2.5);
-  mesh(loft([V(0, 3.8, -3.9), V(0, -.5, -6.6), V(0, -5.5, -7.9), V(0, -9.2, -7.2), V(0, -11.8, -5.4)], t => [Math.max(.45, 5.3 * (1 - t) ** 1.25), 1.5 - .9 * t], V(1, 0, 0), 24, 14), M.bone, pelvis); // 仙骨・尾骨
+  // 骨盤の骨そのもの（男女で幅と高さを変える）。股関節の高さ（y=-2）を中心に拡大縮小する。背骨は pelvis に付いたまま
+  const pelvisS = new THREE.Group(); pelvisS.position.set(0, -2, 0); pelvis.add(pelvisS);
+  const pelvisB = new THREE.Group(); pelvisB.position.set(0, 2, 0); pelvisS.add(pelvisB);
+  mesh(loft([V(0, 3.8, -3.9), V(0, -.5, -6.6), V(0, -5.5, -7.9), V(0, -9.2, -7.2), V(0, -11.8, -5.4)], t => [Math.max(.45, 5.3 * (1 - t) ** 1.25), 1.5 - .9 * t], V(1, 0, 0), 24, 14), M.bone, pelvisB); // 仙骨・尾骨
   const waistPts = [];
   for (const s of [1, -1]) {
     const mir = p => V(s * p.x, p.y, p.z);
     const crest = [V(4.4, 3.0, -8.0), V(8.6, 7.0, -6.6), V(12.6, 8.2, -2.6), V(13.7, 6.8, 2.4), V(12.3, 3.2, 6.3)].map(mir);
     const low = [V(4.3, -1.8, -6.2), V(6.6, -2.4, -4.4), V(8.0, -.6, -1.2), V(9.2, -.2, 2.0), V(10.6, .9, 4.9)].map(mir);
     const cc = new THREE.CatmullRomCurve3(crest), lc = new THREE.CatmullRomCurve3(low);
-    mesh(gridSurf((u, v) => { const a = cc.getPoint(u), p = lc.getPoint(u).lerp(a, v); p.x -= s * 1.4 * Math.sin(Math.PI * v) * Math.sin(Math.PI * u); return p; }, 22, 8), M.boneD, pelvis); // 腸骨翼（内側にくぼむ）
-    mesh(loft(crest, [.8, .55], V(0, 1, 0), 30, 8), M.bone, pelvis);                    // 腸骨稜
-    mesh(loft([V(s * 6.8, -1.2, -4.2), V(s * 8.2, -2.4, -.6), V(s * 8.6, -2.6, 2.8)], [1.7, 1.4], V(0, 1, 0), 10, 10), M.bone, pelvis); // 腸骨体
+    mesh(gridSurf((u, v) => { const a = cc.getPoint(u), p = lc.getPoint(u).lerp(a, v); p.x -= s * 1.4 * Math.sin(Math.PI * v) * Math.sin(Math.PI * u); return p; }, 22, 8), M.boneD, pelvisB); // 腸骨翼（内側にくぼむ）
+    mesh(loft(crest, [.8, .55], V(0, 1, 0), 30, 8), M.bone, pelvisB);                    // 腸骨稜
+    mesh(loft([V(s * 6.8, -1.2, -4.2), V(s * 8.2, -2.4, -.6), V(s * 8.6, -2.6, 2.8)], [1.7, 1.4], V(0, 1, 0), 10, 10), M.bone, pelvisB); // 腸骨体
     const cupDir = V(s * .78, -.42, .46).normalize();
-    const cup = mesh(new THREE.SphereGeometry(3.0, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), M.boneD, pelvis);
+    const cup = mesh(new THREE.SphereGeometry(3.0, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), M.boneD, pelvisB);
     cup.position.copy(mir(HIP)); cup.quaternion.setFromUnitVectors(V(0, 1, 0), cupDir.clone().negate());          // 寛骨臼
-    const rim = mesh(new THREE.TorusGeometry(3.0, .45, 8, 28), M.bone, pelvis);
+    const rim = mesh(new THREE.TorusGeometry(3.0, .45, 8, 28), M.bone, pelvisB);
     rim.position.copy(mir(HIP)); rim.quaternion.setFromUnitVectors(V(0, 0, 1), cupDir);
-    mesh(loft([V(7.9, -4.0, .2), V(6.6, -9.4, -.8), V(4.6, -11.0, 2.0), V(2.2, -10.4, 5.6), V(.9, -8.8, 7.2), V(2.3, -6.9, 7.7), V(5.5, -4.9, 6.4), V(8.2, -3.6, 4.8)].map(mir), t => [t > .05 && t < .3 ? 1.3 : .85, t > .05 && t < .3 ? 1.1 : .75], V(0, 1, 0), 40, 8), M.bone, pelvis); // 坐骨・恥骨（閉鎖孔の輪）
+    mesh(loft([V(7.9, -4.0, .2), V(6.6, -9.4, -.8), V(4.6, -11.0, 2.0), V(2.2, -10.4, 5.6), V(.9, -8.8, 7.2), V(2.3, -6.9, 7.7), V(5.5, -4.9, 6.4), V(8.2, -3.6, 4.8)].map(mir), t => [t > .05 && t < .3 ? 1.3 : .85, t > .05 && t < .3 ? 1.1 : .75], V(0, 1, 0), 40, 8), M.bone, pelvisB); // 坐骨・恥骨（閉鎖孔の輪）
     waistPts[s] = [V(4.9, 4.4, -9.4), V(9.4, 8.4, -7.4), V(13.6, 9.2, -2.6), V(14.6, 7.4, 2.4), V(13.0, 3.8, 7.2), V(6.8, 2.6, 10.6)].map(mir);
   }
-  mesh(new THREE.BoxGeometry(1.4, 3.2, 1.5), M.cart, pelvis).position.set(0, -8.8, 7.3); // 恥骨結合
+  mesh(new THREE.BoxGeometry(1.4, 3.2, 1.5), M.cart, pelvisB).position.set(0, -8.8, 7.3); // 恥骨結合
   // 腰のハンガー：腸骨稜と仙骨に乗る閉じた輪（朱）
   const waistRing = [V(0, 3.9, -9.8), ...waistPts[-1], V(0, 2.4, 11.4), ...[...waistPts[1]].reverse()];
-  const waistMesh = mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(waistRing, true, 'centripetal'), 120, .32, 6, true), M.red, pelvis);
-  const waistPins = [V(0, 3.9, -9.8), waistPts[1][2], waistPts[-1][2], waistPts[1][4], waistPts[-1][4]].map(p => { const m = mesh(new THREE.SphereGeometry(.85, 14, 10), M.red, pelvis); m.position.copy(p); return m; });
+  const waistMesh = mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(waistRing, true, 'centripetal'), 120, .32, 6, true), M.red, pelvisB);
+  const waistPins = [V(0, 3.9, -9.8), waistPts[1][2], waistPts[-1][2], waistPts[1][4], waistPts[-1][4]].map(p => { const m = mesh(new THREE.SphereGeometry(.85, 14, 10), M.red, pelvisB); m.position.copy(p); return m; });
 
   /* 背骨のチェーン */
   const V_ = {};
@@ -601,7 +604,7 @@ export function buildBody() {
     for (const v of SPINE) {
       const n = V_[v.n], c = COUNT[v.reg];
       const f = P.flex >= 0 ? P.flex * FLEX[v.reg][0] : P.flex * FLEX[v.reg][1];
-      let rx = REST[v.reg] / c + f / c + (v.n === 'L5' ? BASE : 0) + (v.reg === 'L' ? P.lumb / 5 : 0), ry = P.twist * TWIST[v.reg] / c;
+      let rx = REST[v.reg] / c + f / c + (v.n === 'L5' ? BASE : 0) + (v.reg === 'L' ? (P.lumb - SX.tiltNow) / 5 : 0), ry = P.twist * TWIST[v.reg] / c;
       if (v.n === 'C1') ry += tc1; else if (v.reg === 'C') { rx += nr; ry += tr; }
       n.rotation.set(rx * D, ry * D, -P.bend * BEND[v.reg] / c * D);
     }
@@ -633,7 +636,7 @@ export function buildBody() {
       const qs = solveScap(s, AC, (phi + Math.max(0, P.shrug) * .4) * D);
       st.S.position.copy(AC); st.S.quaternion.copy(qs); st.S.updateMatrixWorld(true);
       st.hum.quaternion.copy(qs.clone().invert().multiply(armQ[s]));
-      st.elbow.rotation.set(-A.elbow * D, 0, 0);
+      st.elbow.rotation.set(-A.elbow * D, 0, s * SX.carry * (1 - sstep(0, 90, A.elbow)) * D);   // 肘の外反（女性で大きい。曲げると消える）
       st.rad.quaternion.setFromAxisAngle(st.radAxis, s * A.pron * D);
       st.hand.quaternion.setFromAxisAngle(V(0, 0, 1), -s * A.wflex * D).multiply(new THREE.Quaternion().setFromAxisAngle(V(1, 0, 0), -A.wdev * D));
       poseHand(s, st.H, A);
@@ -677,12 +680,29 @@ export function buildBody() {
     }
     return info;
   }
+  /* ---------- 男女（0＝男、1＝女）：部品は共通で値だけ変える（design/lowerbody の 3b と同じ値） ---------- */
+  const SX = { s: 0, tilt: 0, tiltNow: 0, carry: 0, tiltOn: true };
+  let lastP = null;
+  function setSex(v) {
+    const s = clamp(v, 0, 1); SX.s = s;
+    HIP.x = 8.8 + 1.0 * s;                                   // 股関節の間 17.6 → 19.6cm
+    pelvisS.scale.set(HIP.x / 8.8, 1 - .12 * s, 1);         // 骨盤を横に広く、低く浅く
+    for (const k of [1, -1]) clav[k].n.scale.set(1 - .125 * s, 1, 1);  // 鎖骨を短く：肩峰の間 約4cm狭く
+    SX.tilt = 6 * s; SX.carry = 6 * s;                       // 骨盤の前傾 +6°、肘の外反 +6°
+    if (lastP) pose(lastP);
+  }
+  // 骨盤の前傾を一時的に外す（肉のパーツを「前傾していない骨」に合わせて作るため）
+  function withoutSexTilt(fn) {
+    const was = SX.tiltOn; SX.tiltOn = false; if (lastP) pose(lastP);
+    try { return fn(); } finally { SX.tiltOn = was; if (lastP) pose(lastP); }
+  }
   function pose(P) {
+    lastP = P; SX.tiltNow = SX.tiltOn ? SX.tilt : 0;
     off.remove(root); root.updateMatrixWorld(true);
     poseUpper(P);
     off.add(root);
     pelvisW.position.set(P.px, P.py, P.pz);
-    pelvisW.rotation.set(P.ptilt * D, P.pyaw * D, P.pobl * D, 'YXZ');
+    pelvisW.rotation.set((P.ptilt + SX.tiltNow) * D, P.pyaw * D, P.pobl * D, 'YXZ');
     world.updateMatrixWorld(true);
     info.legs = poseLegs(P, {});
     return info;
@@ -692,5 +712,6 @@ export function buildBody() {
     root: world, pose, info, plates, glide, ridgeMeshes, pins, M, V: V_, sternum, side, legs, skull, mand, pelvis, scm, strikePts,
     setPlate(k) { plates.female.visible = k === 'female'; plates.male.visible = k === 'male'; },
     setContact(v) { showContact = v; },
+    setSex, withoutSexTilt, get sex() { return SX.s; }, get hipX() { return HIP.x; },
   };
 }
