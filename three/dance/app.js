@@ -83,6 +83,26 @@ const radios = (box, name, items, cur, fn) => {
   $(box).querySelectorAll('input').forEach(r => r.onchange = () => fn(r.value));
 };
 radios('cover', 'cv', COVERS, 'short', k => H.setCover(k));
+// 顔の仮面と頭カバーを、それぞれ付けたり外したりする。外すときは頭から離れていってから消え、付けるときは離れた位置から戻る。
+// どちらかを外すと、下の頭蓋骨（と下顎）が見える。
+const ridges = new Set(G.ridgeMeshes());
+const headBones = boneMeshes.filter(m => { if (ridges.has(m)) return false; for (let o = m; o; o = o.parent) if (o === G.skull || o === G.mand) return true; return false; });
+const part = { mask: { on: true, u: 0 }, cover: { on: true, u: 0 } };
+function syncHeadBones() { const bare = !part.mask.on || !part.cover.on || part.mask.u > 0 || part.cover.u > 0; headBones.forEach(m => m.visible = bare || $('showBone').checked); }
+for (const k of ['mask', 'cover']) {
+  const c = $('part_' + k); c.checked = !Q.has('no' + k); part[k].on = c.checked; part[k].u = c.checked ? 0 : 1; H.setPart(k, c.checked); H.setPartOffset(k, part[k].u);
+  c.onchange = () => { part[k].on = c.checked; if (c.checked) H.setPart(k, true); syncHeadBones(); };
+}
+function animParts(dt) {
+  for (const k in part) {
+    const P = part[k], to = P.on ? 0 : 1; if (P.u === to) continue;
+    P.u = to > P.u ? Math.min(1, P.u + dt / .4) : Math.max(0, P.u - dt / .4);
+    H.setPartOffset(k, P.u * P.u * (3 - 2 * P.u) * 1.6);
+    if (P.u === 1 && !P.on) H.setPart(k, false);
+    syncHeadBones();
+  }
+}
+syncHeadBones();
 radios('shoes', 'sh', ITEMS.shoes, 'sneaker', k => { gear.set('shoes', k); gear.update(); dress(); });
 radios('gloves', 'gl', ITEMS.gloves, 'glove', k => { gear.set('gloves', k); });
 gear.set('shoes', 'sneaker'); gear.set('gloves', 'glove');
@@ -160,7 +180,7 @@ function danceAt(b) {
 }
 
 /* ---------- 表示 ---------- */
-$('showBone').onchange = () => showBones($('showBone').checked);
+$('showBone').onchange = () => { showBones($('showBone').checked); syncHeadBones(); };
 $('showFlesh').onchange = () => { F.group.visible = $('showFlesh').checked; };
 $('wire').onchange = () => { for (const m of clothG.children) m.material.wireframe = $('wire').checked; };
 const VIEWS = { frontq: [[190, 135, 330], [0, 90, 0]], front: [[0, 105, 430], [0, 90, 0]], side: [[430, 105, 0], [0, 90, 0]], back: [[0, 115, -430], [0, 90, 0]], top: [[0, 420, 70], [0, 100, 0]] };
@@ -207,6 +227,7 @@ function frame(now) {
   }
   // まばたき
   blinkT += DT; const bu = blinkT % 3.3; H.setBlink(bu < .2 ? Math.sin(Math.PI * bu / .2) : 0);
+  animParts(Math.min(.1, (now - (frame.t || now)) / 1000)); frame.t = now;
   H.update(); gear.update(); F.update();
   if (W) for (const g of W.list) { g.geo.attributes.position.needsUpdate = true; g.geo.computeVertexNormals(); }
   const ms = performance.now() - c0; msAvg = msAvg * .9 + ms * .1;

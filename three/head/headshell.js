@@ -336,6 +336,7 @@ export function createHead(G) {
   const seamParts = [lineOn(seamL, SEAM, RED, .13), lineOn(seamL, mir(SEAM), RED, .13), lineOn(seamL, RING_B, BLUE, .1, .05), lineOn(seamL, mir(RING_B), BLUE, .1, .05)];
   // 前半分の輪は下顎と一緒に動くので毎フレーム作り直す
   const ringF = [RING_F, mir(RING_F)].map(P => { const pts = P.map(([a, e]) => { const s = surf(a, e); return s.p.clone().addScaledVector(s.n, .1); }); const m = new THREE.Mesh(new THREE.BufferGeometry(), BLUE); maskG.add(m); return { pts, m }; });
+  const off = { mask: 0, cover: 0 };
   let cover = null, coverKey = '', upper = 'normal', lower = 'close', blink = 0, showSplit = true, jaw = 0, explode = 0;
   const ctx = MK.cv.getContext('2d');
   function repaint() { paintUpper(ctx, upper, blink, showSplit); paintLower(ctx, lower, showSplit); MK.tex.needsUpdate = true; }
@@ -351,11 +352,16 @@ export function createHead(G) {
     setSplit(v) { showSplit = v; repaint(); },
     setSeam(v) { seamL.visible = v; ringF.forEach(r => r.m.visible = v); },
     setExplode(v) { explode = v; },
+    // 二つの殻を付ける・外す（それぞれ別に）。off は外す途中の動き（0＝付いている、1＝頭から離れた位置）
+    setPart(k, on) { (k === 'mask' ? [maskG, mouth] : [coverG]).forEach(o => o.visible = on); },
+    hasPart: k => (k === 'mask' ? maskG : coverG).visible,
+    setPartOffset(k, v) { off[k] = v; },
     jawTarget: () => LOWER[lower].jaw,
     // 毎フレーム：下顎の骨の今の位置で仮面の頂点を混ぜる
     update() {
       mand.updateMatrix(); Mrel.multiplyMatrices(mand.matrix, restInv);
-      maskG.position.set(0, 0, 4.5 * explode); coverG.position.set(0, 7 * explode, -2 * explode);
+      const em = explode + off.mask, ec = explode + off.cover;
+      maskG.position.set(0, 0, 4.5 * em); coverG.position.set(0, 7 * ec, -2 * ec);
       const key = Mrel.elements.map(v => v.toFixed(4)).join() + lower;
       if (key === lastKey) return; lastKey = key;
       const { rest: R, w, n, used } = MK, out = MK.g.attributes.position.array;
