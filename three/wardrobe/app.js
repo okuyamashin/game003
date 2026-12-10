@@ -7,6 +7,8 @@ import { B0, BSPEC, ANIM, bodyParams } from '../shirt/wear.js';
 import { createBodyCollider } from './collider.js';
 import { createWardrobe, SEW_POSE } from './drape.js';
 import { CATALOG, over } from './garments.js';
+import { createSim } from './sim.js';
+import { calcUI } from './calc-ui.js';
 
 const $ = id => document.getElementById(id);
 const f0 = v => Math.round(v).toString();
@@ -14,6 +16,7 @@ const probe = document.createElement('i'); probe.hidden = true; document.body.ap
 const css = v => { probe.style.color = `var(${v})`; return getComputedStyle(probe).color; };
 const COLOR = { pants: '--c3', tee: '--c1', shirt: '--c2' };
 const Q = new URLSearchParams(location.search);
+const calc = calcUI(() => sim, () => { msAvg = 0; });
 
 /* ---------- 姿勢（長袖シャツのページと同じ動きの見本） ---------- */
 const SPEC = BSPEC.filter(([k]) => k !== 'muscle');
@@ -100,13 +103,14 @@ $('resew').onclick = () => dress();
 // 重ねる順：ふつうは ズボン → Tシャツ → 長袖。シャツを入れるときは上着が先で、ズボンがいちばん上
 const rank = id => ($('tuck').checked ? { tee: 1, shirt: 2, pants: 3 } : { pants: 1, tee: 2, shirt: 3 })[id];
 
-let W = null, pre = 0, last = null, body = null;
+let W = null, pre = 0, last = null, body = null, sim = null, settled = false;
 const PRE = 300, SUB = 2;
 function dress() {
   for (const o of [...clothG.children]) { clothG.remove(o); o.geometry.dispose(); }
   stopAnim(); BS = { ...B0 }; syncB();
   const ids = [...worn].sort((a, b) => rank(a) - rank(b));
   $('orderN').textContent = ids.length ? '下から ' + ids.map(k => CATALOG[k].label).join(' → ') : '何も着ていません';
+  if (sim) { sim.destroy(); sim = null; }
   if (!ids.length) { W = null; renderWorn(); return; }
   pose(B0); F.update();
   const b = measure(), specs = [];
@@ -119,7 +123,8 @@ function dress() {
     const mat = new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: .85, metalness: 0, color: clothColor(g.id), wireframe: $('wire').checked, polygonOffset: true, polygonOffsetFactor: -g.layer, polygonOffsetUnits: -g.layer });
     const m = new THREE.Mesh(g.geo, mat); m.frustumCulled = false; m.userData.id = g.id; clothG.add(m);
   }
-  pre = 0; last = null; renderWorn();
+  sim = createSim(W, body, calc.mode); sim.ready.then(calc.sync);
+  pre = 0; last = null; settled = false; renderWorn();
 }
 function renderWorn() {
   const rows = W ? W.list.map(g => { const s = W.stretch(g); return `<tr><td>${g.spec.label}<br><span style="color:var(--mute);font-size:12px">${g.spec.note}</span></td><td>${g.N}</td><td>${pre < PRE ? '—' : f0(s.p99) + '%'}</td><td>${g.resets}</td></tr>`; }) : [];
@@ -147,28 +152,32 @@ $('load').remove();
 /* ---------- 毎コマ ---------- */
 let msAvg = 0, lastRead = 0;
 function frame(now) {
-  const c0 = performance.now();
+  const c0 = performance.now(), go = W && sim.canStep();
   if (W && pre < PRE) { // 腕を上げた姿で縫い、腕を下ろしながら落ち着かせる
-    for (let k = 0; k < 12 && pre < PRE; k++, pre++) {
-      const u = Math.min(1, Math.max(0, (pre - 120) / 140)), s = u * u * (3 - 2 * u), st = { ...BS };
-      for (const key in SEW_POSE) st[key] = SEW_POSE[key] + (BS[key] - SEW_POSE[key]) * s;
-      pose(st);
-      for (let q = 0; q < SUB; q++) W.step(1 / 60 / SUB);
+    if (go) {
+      for (let k = 0; k < 12 && pre < PRE; k++, pre++) {
+        const u = Math.min(1, Math.max(0, (pre - 120) / 140)), s = u * u * (3 - 2 * u), st = { ...BS };
+        for (const key in SEW_POSE) st[key] = SEW_POSE[key] + (BS[key] - SEW_POSE[key]) * s;
+        pose(st);
+        for (let q = 0; q < SUB; q++) sim.step(1 / 60 / SUB);
+      }
+      sim.endFrame();
+      if (pre >= PRE) { const s0 = sim; sim.settle().then(() => { if (s0 !== sim) return; settled = true; last = { ...BS }; renderWorn();
+        const a = Q.get('anim'), bt = a && document.querySelector(`#anims button[data-a="${a}"]`); if (bt) { bt.click(); Q.delete('anim'); } }); }
     }
-    if (pre >= PRE) { W.settle(); last = { ...BS }; renderWorn();
-      const a = Q.get('anim'), bt = a && document.querySelector(`#anims button[data-a="${a}"]`); if (bt) { bt.click(); Q.delete('anim'); } }
-  } else {
+  } else if (!W || (settled && go)) {
     // 動きの見本は1コマ 1/60 秒ずつ進める（計算が遅いときに一度に大きく動かすと布が体を突き抜ける）
     if (anim) { animT += 1 / 60; BS = { ...B0, ...ANIM[anim](animT) }; syncB(); }
     if (W) {
       const B1 = last || BS;
-      for (let k = 1; k <= SUB; k++) { const st = {}; for (const key in BS) st[key] = B1[key] + (BS[key] - B1[key]) * k / SUB; pose(st); W.step(1 / 60 / SUB); }
+      for (let k = 1; k <= SUB; k++) { const st = {}; for (const key in BS) st[key] = B1[key] + (BS[key] - B1[key]) * k / SUB; pose(st); sim.step(1 / 60 / SUB); }
+      sim.endFrame();
       last = { ...BS };
     } else pose(BS);
   }
   F.update();
   if (W) for (const g of W.list) { g.geo.attributes.position.needsUpdate = true; g.geo.computeVertexNormals(); }
-  msAvg = msAvg * .9 + (performance.now() - c0) * .1;
+  if (go) msAvg = msAvg * .9 + (sim.mode === 'gpu' ? sim.gpuMs : performance.now() - c0) * .1;
   if (now - lastRead > 500) { lastRead = now; readout(); }
   ctl.update(); renderer.render(scene, cam); requestAnimationFrame(frame);
 }
@@ -176,7 +185,8 @@ function readout() {
   const s = [];
   if (W && pre < PRE) s.push(`<span>縫って垂らしています… ${Math.round(pre / PRE * 100)}%</span>`);
   else if (W) { s.push(`<span>${W.list.map(g => g.spec.label).join('＋')}</span>`); renderWorn(); }
-  s.push(`<span>計算 ${Math.round(msAvg)} ms／コマ</span>`);
+  s.push(`<span>計算（${sim ? sim.mode.toUpperCase() : 'CPU'}） ${Math.round(msAvg)} ms／コマ</span>`);
   $('read').innerHTML = s.join('');
 }
+window.__wardrobe = { W: () => W, sim: () => sim, get pre() { return pre; }, get settled() { return settled; }, get ms() { return msAvg; }, calc };
 requestAnimationFrame(frame);

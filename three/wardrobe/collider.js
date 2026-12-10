@@ -76,5 +76,5 @@ export function createBodyCollider(THREE, G, F) {
     let best = null, bd = Infinity; for (const r of T.rings) { const d = Math.abs(r.C.y - y); if (d < bd) { bd = d; best = r; } }
     return best;
   }
-  return { bones, update, nearest, surface, push, outside, wrist, section };
+  return { bones, update, nearest, surface, push, outside, wrist, section, caps, flesh: F, FLOOR };
 }
